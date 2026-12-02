@@ -1,469 +1,297 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>Ders Arası | Baro-BT Oyun Dünyası</title>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap');
-
-        * {
-            margin: 0; padding: 0; box-sizing: border-box;
-            font-family: 'Poppins', sans-serif;
-            user-select: none; -webkit-tap-highlight-color: transparent;
-        }
-
-        body {
-            background-color: #0d1117; color: #c9d1d9;
-            overflow: hidden; display: flex; flex-direction: column; height: 100vh;
-        }
-
-        /* Üst Menü */
-        header {
-            background: rgba(13, 17, 23, 0.95); backdrop-filter: blur(10px);
-            padding: 15px 30px; display: flex; justify-content: space-between;
-            align-items: center; position: sticky; top: 0; z-index: 100;
-            border-bottom: 1px solid #30363d;
-        }
-
-        .logo {
-            font-size: 24px; font-weight: 800; color: #58a6ff;
-            letter-spacing: 1px; cursor: pointer;
-            text-shadow: 0 0 10px rgba(88, 166, 255, 0.5);
-        }
-
-        .created-by {
-            font-size: 14px; font-weight: 600; color: #8b949e;
-            background: #161b22; padding: 6px 15px; border-radius: 20px;
-            border: 1px solid #30363d;
-        }
-        .created-by span { color: #ff7b72; }
-
-        /* Ana Menü */
-        #menu-screen {
-            flex: 1; padding: 40px 20px; display: flex; flex-direction: column;
-            align-items: center; animation: fadeIn 0.5s ease; overflow-y: auto;
-        }
-
-        .hero h1 {
-            font-size: 3rem; margin-bottom: 10px;
-            background: linear-gradient(90deg, #58a6ff, #bc8cff);
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-            text-align: center;
-        }
-
-        .hero p {
-            font-size: 1.1rem; text-align: center; color: #8b949e; margin-bottom: 30px;
-        }
-
-        .game-grid {
-            display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 25px; width: 100%; max-width: 1000px;
-        }
-
-        .game-card {
-            background: #161b22; border: 1px solid #30363d; border-radius: 15px;
-            padding: 30px; text-align: center; transition: all 0.3s ease;
-            cursor: pointer; position: relative; overflow: hidden;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
-        }
-
-        .game-card:hover { transform: translateY(-8px); border-color: #bc8cff; box-shadow: 0 10px 30px rgba(188, 140, 255, 0.2); }
-        .game-card h3 { font-size: 1.8rem; margin-bottom: 10px; color: #fff; }
-        .game-card p { font-size: 0.9rem; color: #8b949e; }
-        .game-icon { font-size: 4rem; margin-bottom: 15px; }
-
-        /* Oyun Ekranı */
-        #game-screen {
-            display: none; flex: 1; flex-direction: column; align-items: center;
-            justify-content: center; position: relative; background: #0d1117;
-            animation: fadeIn 0.3s ease; width: 100%; height: 100%;
-        }
-
-        .btn-back {
-            position: absolute; top: 20px; left: 20px; background: rgba(22, 27, 34, 0.8);
-            color: #58a6ff; border: 1px solid #58a6ff; padding: 10px 20px;
-            border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.3s;
-            font-size: 1.1rem; z-index: 50; backdrop-filter: blur(5px);
-        }
-        .btn-back:hover { background: rgba(88, 166, 255, 0.2); }
-
-        .skor-board {
-            position: absolute; top: 20px; right: 20px; font-size: 1.2rem;
-            font-weight: 800; color: #fff; z-index: 50; background: rgba(22, 27, 34, 0.8);
-            padding: 10px 20px; border-radius: 8px; border: 1px solid #30363d;
-            backdrop-filter: blur(5px); text-align: right; line-height: 1.4;
-        }
-        .skor-board span { color: #3fb950; }
-        .skor-board .high-score { font-size: 0.9rem; color: #8b949e; }
-
-        canvas { width: 100%; height: 100%; display: block; cursor: pointer; }
-
-        /* Overlay (Başlangıç & Bitiş) */
-        .overlay {
-            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(13, 17, 23, 0.9); display: flex; flex-direction: column;
-            justify-content: center; align-items: center; z-index: 40; backdrop-filter: blur(8px);
-        }
-
-        .overlay h2 { font-size: 3rem; color: #ff7b72; margin-bottom: 10px; text-shadow: 0 0 20px rgba(255, 123, 114, 0.5); }
-        .overlay p { font-size: 1.2rem; margin-bottom: 20px; color: #c9d1d9; text-align: center; line-height: 1.6; }
-
-        /* Skin Seçimi */
-        .skin-selector {
-            display: flex; gap: 15px; margin-bottom: 30px; background: #161b22;
-            padding: 15px 25px; border-radius: 50px; border: 1px solid #30363d;
-        }
-        .skin-btn {
-            width: 40px; height: 40px; border-radius: 10px; cursor: pointer;
-            border: 3px solid transparent; transition: 0.2s;
-        }
-        .skin-btn.active { border-color: #fff; transform: scale(1.1); box-shadow: 0 0 15px currentColor; }
-        
-        .btn-start {
-            background: linear-gradient(90deg, #58a6ff, #bc8cff); color: white;
-            padding: 15px 40px; font-size: 1.5rem; font-weight: 800;
-            border: none; border-radius: 50px; cursor: pointer;
-            box-shadow: 0 5px 20px rgba(188, 140, 255, 0.4); transition: 0.3s;
-        }
-        .btn-start:hover { transform: scale(1.05); box-shadow: 0 5px 30px rgba(188, 140, 255, 0.6); }
-        .hidden { display: none !important; }
-
-        /* Ekran Sarsıntısı */
-        .shake { animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both; }
-        @keyframes shake {
-            10%, 90% { transform: translate3d(-2px, 0, 0); }
-            20%, 80% { transform: translate3d(4px, 0, 0); }
-            30%, 50%, 70% { transform: translate3d(-6px, 0, 0); }
-            40%, 60% { transform: translate3d(6px, 0, 0); }
-        }
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Ders Arası | Baro-BT Oyun Dünyası</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;user-select:none;-webkit-tap-highlight-color:transparent}
+body{background:#0d1117;color:#c9d1d9;overflow:hidden;display:flex;flex-direction:column;height:100vh;height:100dvh}
+header{background:#0d1117;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #30363d;z-index:100}
+.logo{font-size:22px;font-weight:800;color:#58a6ff;cursor:pointer}
+.created-by{font-size:13px;font-weight:600;color:#8b949e;background:#161b22;padding:6px 14px;border-radius:20px;border:1px solid #30363d}
+.created-by span{color:#ff7b72}
+#menu-screen{flex:1;padding:30px 16px;display:flex;flex-direction:column;align-items:center;overflow-y:auto}
+.hero h1{font-size:2.4rem;text-align:center;background:linear-gradient(90deg,#58a6ff,#bc8cff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{text-align:center;color:#8b949e;margin:8px 0 24px}
+.game-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;width:100%;max-width:1000px;padding-bottom:30px}
+.game-card{background:#161b22;border:1px solid #30363d;border-radius:15px;padding:26px;text-align:center;cursor:pointer;transition:.25s}
+.game-card:hover{transform:translateY(-6px);border-color:#bc8cff}
+.game-card h3{font-size:1.5rem;color:#fff;margin:8px 0 6px}
+.game-card p{font-size:.9rem;color:#8b949e}
+.game-icon{font-size:3.5rem}
+#game-screen{display:none;flex:1;flex-direction:column;position:relative;background:#0d1117;min-height:0}
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;gap:10px}
+.btn-back{background:#161b22;color:#58a6ff;border:1px solid #58a6ff;padding:9px 16px;border-radius:8px;font-weight:600;cursor:pointer}
+.skor-board{font-weight:800;color:#fff;background:#161b22;padding:9px 16px;border-radius:8px;border:1px solid #30363d;text-align:right}
+.skor-board span{color:#3fb950}
+canvas{width:100%;flex:1;display:block;touch-action:none;background:#0d1117}
+.overlay{position:absolute;inset:0;background:rgba(13,17,23,.92);display:flex;flex-direction:column;justify-content:center;align-items:center;z-index:40;padding:20px;text-align:center}
+.overlay h2{font-size:2.4rem;color:#ff7b72;margin-bottom:8px}
+.overlay p{font-size:1.05rem;margin-bottom:18px;line-height:1.5}
+.btn-start{background:linear-gradient(90deg,#58a6ff,#bc8cff);color:#fff;padding:14px 38px;font-size:1.3rem;font-weight:800;border:none;border-radius:50px;cursor:pointer}
+.hidden{display:none!important}
+.skin-selector{display:flex;gap:12px;margin-bottom:22px;background:#161b22;padding:12px 20px;border-radius:50px;border:1px solid #30363d}
+.skin-btn{width:38px;height:38px;border-radius:10px;cursor:pointer;border:3px solid transparent}
+.skin-btn.active{border-color:#fff;transform:scale(1.1)}
+.controls{display:flex;gap:10px;padding:12px;justify-content:center}
+.ctrl{flex:1;max-width:140px;background:#161b22;border:1px solid #30363d;color:#fff;padding:14px 0;border-radius:12px;font-size:1.2rem;font-weight:800;cursor:pointer;text-align:center}
+.memory{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%;max-width:420px;margin:0 auto;padding:16px}
+.mcard{aspect-ratio:1;background:#161b22;border:1px solid #30363d;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:2rem;cursor:pointer}
+.mcard.open{background:#58a6ff;color:#fff}
+.mcard.done{background:#2ed573;color:#fff}
+</style>
 </head>
 <body>
+<header><div class="logo" onclick="goToMenu()">Ders Arası</div><div class="created-by">Created by <span>Baro-BT</span></div></header>
 
-    <header>
-        <div class="logo" onclick="goToMenu()">Ders Arası</div>
-        <div class="created-by">Created by <span>Baro-BT</span></div>
-    </header>
+<div id="menu-screen">
+  <div class="hero"><h1>Refleks ve Aksiyon</h1><p>5 oyun, hepsi çalışıyor. Seç ve başla!</p></div>
+  <div class="game-grid">
+    <div class="game-card" onclick="openGame('cube')"><div class="game-icon">🔺</div><h3>Küpün Kaçışı PRO</h3><p>Çift zıplama, altın, seviye, hız artışı</p></div>
+    <div class="game-card" onclick="openGame('space')"><div class="game-icon">🚀</div><h3>Uzay Savaşı</h3><p>Düşmanları vur, 3 canın var</p></div>
+    <div class="game-card" onclick="openGame('memory')"><div class="game-icon">🧩</div><h3>Zeka Küpü</h3><p>Aynı kartları eşleştir</p></div>
+    <div class="game-card" onclick="openGame('shadow')"><div class="game-icon">🥷</div><h3>Gölge Savaşçı</h3><p>Koş, zıpla, engelden kaç</p></div>
+    <div class="game-card" onclick="openGame('racer')"><div class="game-icon">🏎️</div><h3>Hız Tutkunu</h3><p>Trafikte makas at</p></div>
+  </div>
+</div>
 
-    <!-- MENÜ EKRANI -->
-    <div id="menu-screen">
-        <div class="hero">
-            <h1>Refleks ve Aksiyon</h1>
-            <p>Zorlu seviyeler, havalı grafikler ve tam gaz aksiyon!</p>
-        </div>
-
-        <div class="game-grid">
-            <div class="game-card" onclick="openGame()">
-                <div class="game-icon">🔺</div>
-                <h3>Küpün Kaçışı</h3>
-                <p>Geometry Dash tarzı, zorlayıcı ve gelişmiş grafikler.</p>
-            </div>
-            
-            <div class="game-card" style="opacity: 0.5; cursor: not-allowed;">
-                <div class="game-icon">🚀</div>
-                <h3>Uzay Savaşı</h3>
-                <p>Yakında eklenecek...</p>
-            </div>
-            <div class="game-card" style="opacity: 0.5; cursor: not-allowed;">
-                <div class="game-icon">🧩</div>
-                <h3>Zeka Küpü</h3>
-                <p>Yakında eklenecek...</p>
-            </div>
-            <div class="game-card" style="opacity: 0.5; cursor: not-allowed;">
-                <div class="game-icon">🥷</div>
-                <h3>Gölge Savaşçı</h3>
-                <p>Yakında eklenecek...</p>
-            </div>
-            <div class="game-card" style="opacity: 0.5; cursor: not-allowed;">
-                <div class="game-icon">🏎️</div>
-                <h3>Hız Tutkunu</h3>
-                <p>Yakında eklenecek...</p>
-            </div>
-        </div>
+<div id="game-screen">
+  <div class="topbar">
+    <button class="btn-back" onclick="goToMenu()">← Menü</button>
+    <div class="skor-board">SKOR: <span id="score">0</span><br><small style="color:#8b949e">REKOR: <span id="highScore">0</span></small></div>
+  </div>
+  <canvas id="gameCanvas"></canvas>
+  <div id="memoryWrap" class="hidden"><div id="memoryBoard" class="memory"></div><p style="text-align:center;padding-bottom:16px;color:#8b949e">Hamle: <span id="moves">0</span></p></div>
+  <div class="controls hidden" id="touchControls"><div class="ctrl" id="btnLeft">◀</div><div class="ctrl" id="btnJump">⬆ ZIPLA / ATEŞ</div><div class="ctrl" id="btnRight">▶</div></div>
+  <div class="overlay" id="overlay">
+    <h2 id="overlayTitle">Küpün Kaçışı</h2>
+    <p id="overlayText">Zıplamak için dokun veya Boşluk'a bas.</p>
+    <div class="skin-selector" id="skinSelector">
+      <div class="skin-btn active" style="background:#00d2ff" onclick="selectSkin(0)"></div>
+      <div class="skin-btn" style="background:#ff4757" onclick="selectSkin(1)"></div>
+      <div class="skin-btn" style="background:#2ed573" onclick="selectSkin(2)"></div>
+      <div class="skin-btn" style="background:#ffa502" onclick="selectSkin(3)"></div>
     </div>
+    <button class="btn-start" id="startBtn" onclick="startGame()">BAŞLA</button>
+  </div>
+</div>
 
-    <!-- OYUN EKRANI -->
-    <div id="game-screen">
-        <button class="btn-back" onclick="goToMenu()">← Menü</button>
-        <div class="skor-board">
-            SKOR: <span id="score">0</span><br>
-            <span class="high-score">REKOR: <span id="highScore">0</span></span>
-        </div>
-        
-        <canvas id="gameCanvas"></canvas>
+<script>
+const canvas=document.getElementById('gameCanvas'),ctx=canvas.getContext('2d');
+const scoreEl=document.getElementById('score'),highEl=document.getElementById('highScore');
+const overlay=document.getElementById('overlay'),skinSelector=document.getElementById('skinSelector'),startBtn=document.getElementById('startBtn');
+const gameScreen=document.getElementById('game-screen'),menuScreen=document.getElementById('menu-screen');
+const touchControls=document.getElementById('touchControls'),memoryWrap=document.getElementById('memoryWrap');
+let currentGame='cube',isPlaying=false,score=0,highScore=localStorage.getItem('baroHigh_'+'cube')||0,animationId,keys={};
+let audioCtx; function playSound(t){try{if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.connect(g);g.connect(audioCtx.destination);if(t=='jump'){o.type='sine';o.frequency.setValueAtTime(300,audioCtx.currentTime);o.frequency.exponentialRampToValueAtTime(600,audioCtx.currentTime+.1);g.gain.setValueAtTime(.05,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.01,audioCtx.currentTime+.1);o.start();o.stop(audioCtx.currentTime+.1)}else if(t=='crash'){o.type='sawtooth';o.frequency.setValueAtTime(150,audioCtx.currentTime);o.frequency.exponentialRampToValueAtTime(20,audioCtx.currentTime+.4);g.gain.setValueAtTime(.15,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.01,audioCtx.currentTime+.4);o.start();o.stop(audioCtx.currentTime+.4)}else{o.type='square';o.frequency.setValueAtTime(900,audioCtx.currentTime);g.gain.setValueAtTime(.04,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.01,audioCtx.currentTime+.06);o.start();o.stop(audioCtx.currentTime+.06)}}catch(e){}}
+const skins=[{color:'#00d2ff',glow:'rgba(0,210,255,.8)'},{color:'#ff4757',glow:'rgba(255,71,87,.8)'},{color:'#2ed573',glow:'rgba(46,213,115,.8)'},{color:'#ffa502',glow:'rgba(255,165,2,.8)'}];
+let currentSkin=skins[0]; function selectSkin(i){currentSkin=skins[i];document.querySelectorAll('.skin-btn').forEach((b,j)=>b.classList.toggle('active',j===i))}
+function resizeCanvas(){canvas.width=gameScreen.clientWidth;canvas.height=gameScreen.clientHeight-52;if(canvas.height<200)canvas.height=300}
+window.addEventListener('resize',resizeCanvas);
+function setScore(v){score=v;scoreEl.innerText=v}
+function saveHigh(){let k='baroHigh_'+currentGame;if(score>highScore){highScore=score;localStorage.setItem(k,highScore)}highEl.innerText=highScore}
 
-        <!-- Başlangıç / Bitiş Ekranı -->
-        <div class="overlay" id="overlay">
-            <h2 id="overlayTitle">Küpün Kaçışı</h2>
-            <p id="overlayText">Zıplamak için ekrana dokun veya Boşluk tuşuna bas.</p>
-            
-            <!-- Skin Seçimi -->
-            <div class="skin-selector" id="skinSelector">
-                <div class="skin-btn active" style="background: #00d2ff; color: #00d2ff;" onclick="selectSkin(0)"></div>
-                <div class="skin-btn" style="background: #ff4757; color: #ff4757;" onclick="selectSkin(1)"></div>
-                <div class="skin-btn" style="background: #2ed573; color: #2ed573;" onclick="selectSkin(2)"></div>
-                <div class="skin-btn" style="background: #ffa502; color: #ffa502;" onclick="selectSkin(3)"></div>
-            </div>
+/* ============ ORTAK OYUN DURUMU ============ */
+let player={x:80,y:0,size:40,dy:0,grounded:false,rot:0,jumps:0,life:3};
+let obstacles=[],coins=[],bullets=[],enemies=[],particles=[],timer=0,interval=65,speed=8,level=1,carX=0,shadowY=0,shadowDy=0;
+let game={title:'',desc:''};
 
-            <button class="btn-start" id="startBtn" onclick="startGame()">BAŞLA</button>
-        </div>
-    </div>
+function resetAll(){
+  resizeCanvas(); setScore(0); speed=8; timer=0; interval=65; level=1;
+  obstacles=[];coins=[];bullets=[];enemies=[];particles=[];
+  player={x:80,y:canvas.height-95,size:40,dy:0,grounded:true,rot:0,jumps:0,life:3};
+  carX=canvas.width/2; shadowY=canvas.height-100; shadowDy=0;
+}
+function gameOver(msg){
+  isPlaying=false; playSound('crash'); cancelAnimationFrame(animationId); saveHigh();
+  setTimeout(()=>{overlay.classList.remove('hidden');document.getElementById('overlayTitle').innerText='OYUN BİTTİ! 💥';document.getElementById('overlayText').innerHTML=`${msg||''}<br>Skorun: <b>${score}</b> | Rekor: <b>${highScore}</b>`;startBtn.innerText='TEKRAR DENE';},350);
+}
+function winGame(msg){isPlaying=false;cancelAnimationFrame(animationId);saveHigh();overlay.classList.remove('hidden');document.getElementById('overlayTitle').innerText='KAZANDIN! 🏆';document.getElementById('overlayText').innerHTML=msg;startBtn.innerText='TEKRAR OYNA';}
 
-    <script>
-        // --- SES MOTORU ---
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        let audioCtx;
-        function playSound(type) {
-            if (!audioCtx) audioCtx = new AudioContext();
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.connect(gain); gain.connect(audioCtx.destination);
-            
-            if (type === 'jump') {
-                osc.type = 'sine'; osc.frequency.setValueAtTime(300, audioCtx.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(600, audioCtx.currentTime + 0.1);
-                gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
-                osc.start(); osc.stop(audioCtx.currentTime + 0.1);
-            } else if (type === 'crash') {
-                osc.type = 'sawtooth'; osc.frequency.setValueAtTime(150, audioCtx.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(20, audioCtx.currentTime + 0.5);
-                gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
-                osc.start(); osc.stop(audioCtx.currentTime + 0.5);
-            } else if (type === 'point') {
-                osc.type = 'square'; osc.frequency.setValueAtTime(1000, audioCtx.currentTime);
-                gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.05);
-                osc.start(); osc.stop(audioCtx.currentTime + 0.05);
-            }
-        }
+/* ============ 1 - KÜP PRO ============ */
+function cubeUpdate(){
+  player.dy+=0.8; player.y+=player.dy;
+  let floorY=canvas.height-player.size-55;
+  if(player.y>=floorY){player.y=floorY;player.dy=0;player.grounded=true;player.jumps=0;player.rot=Math.round(player.rot/(Math.PI/2))*(Math.PI/2)}else{player.rot+=0.16}
+  timer++; if(timer>interval){timer=0;let t=Math.random();let o={x:canvas.width,passed:false};
+    if(t<.3){o.w=35;o.h=35;o.type='spike'}else if(t<.55){o.w=40;o.h=65;o.type='tall'}else if(t<.8){o.w=70;o.h=35;o.type='double'}else{o.w=38;o.h=38;o.type='flyer'}
+    o.y=t>=.8?canvas.height-170-Math.random()*50:canvas.height-o.h-55; obstacles.push(o);
+    if(Math.random()<.45) coins.push({x:canvas.width+40,y:canvas.height-150-Math.random()*120,r:13,taken:false});
+    if(interval>38)interval-=.7; if(speed<17)speed+=.12; level=1+Math.floor(score/10);
+  }
+  // çizim
+  ctx.fillStyle='#0d1117';ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle='#30363d';ctx.fillRect(0,canvas.height-55,canvas.width,55);
+  ctx.fillStyle=currentSkin.color;ctx.fillRect(0,canvas.height-55,canvas.width,4);
+  ctx.fillStyle='#fff';ctx.font='bold 16px Poppins';ctx.fillText('SEVİYE '+level+'  •  HIZ '+Math.round(speed),16,26);
+  // altın
+  coins.forEach(c=>{c.x-=speed;ctx.fillStyle='#ffd700';ctx.beginPath();ctx.arc(c.x,c.y,c.r,0,Math.PI*2);ctx.fill();ctx.fillStyle='#0d1117';ctx.font='bold 14px Poppins';ctx.fillText('$',c.x-4,c.y+5); if(!c.taken&&Math.abs(c.x-(player.x+20))<30&&Math.abs(c.y-(player.y+20))<30){c.taken=true;setScore(score+5);playSound('point')}});
+  coins=coins.filter(c=>!c.taken&&c.x>-30);
+  // oyuncu
+  ctx.save();ctx.translate(player.x+20,player.y+20);ctx.rotate(player.rot);ctx.shadowBlur=20;ctx.shadowColor=currentSkin.glow;ctx.fillStyle=currentSkin.color;ctx.fillRect(-20,-20,40,40);ctx.fillStyle='#0d1117';ctx.fillRect(-14,-14,28,28);ctx.fillStyle=currentSkin.color;ctx.fillRect(-5,-5,10,10);ctx.restore();
+  // engeller
+  for(let i=obstacles.length-1;i>=0;i--){let o=obstacles[i];o.x-=speed;
+    if(Math.abs((player.x+20)-(o.x+o.w/2))<(20+o.w/2-9)&&Math.abs((player.y+20)-(o.y+o.h/2))<(20+o.h/2-9)){gameOver('Engele çarptın!');return}
+    if(!o.passed&&o.x+o.w<player.x){o.passed=true;setScore(score+1);playSound('point')}
+    ctx.fillStyle='#ff4757';
+    if(o.type==='double'){ctx.beginPath();ctx.moveTo(o.x,o.y+o.h);ctx.lineTo(o.x+17,o.y);ctx.lineTo(o.x+35,o.y+o.h);ctx.fill();ctx.beginPath();ctx.moveTo(o.x+35,o.y+o.h);ctx.lineTo(o.x+52,o.y);ctx.lineTo(o.x+70,o.y+o.h);ctx.fill();}
+    else if(o.type==='flyer'){ctx.fillStyle='#ff9f43';ctx.fillRect(o.x,o.y,o.w,o.h);ctx.fillStyle='#fff';ctx.fillRect(o.x+5,o.y+15,o.w-10,5)}
+    else{ctx.beginPath();ctx.moveTo(o.x,o.y+o.h);ctx.lineTo(o.x+o.w/2,o.y);ctx.lineTo(o.x+o.w,o.y+o.h);ctx.fill()}
+    if(o.x<-80)obstacles.splice(i,1);
+  }
+}
+function cubeJump(){if(!isPlaying)return;if(player.grounded||player.jumps<2){player.dy=-14;player.grounded=false;player.jumps++;playSound('jump')}}
 
-        // --- SKİN SEÇİMİ ---
-        const skins = [
-            { name: 'Neon Mavi', color: '#00d2ff', glow: 'rgba(0, 210, 255, 0.8)' },
-            { name: 'Ateş Kırmızısı', color: '#ff4757', glow: 'rgba(255, 71, 87, 0.8)' },
-            { name: 'Zehir Yeşili', color: '#2ed573', glow: 'rgba(46, 213, 115, 0.8)' },
-            { name: 'Sarı Şimşek', color: '#ffa502', glow: 'rgba(255, 165, 2, 0.8)' }
-        ];
-        let currentSkin = skins[0];
+/* ============ 2 - UZAY ============ */
+function spaceUpdate(){
+  if(keys['ArrowLeft']||keys['a'])player.x=Math.max(10,player.x-7);
+  if(keys['ArrowRight']||keys['d'])player.x=Math.min(canvas.width-50,player.x+7);
+  timer++; if(timer>45){timer=0;enemies.push({x:Math.random()*(canvas.width-40)+20,y:-30,w:36,h:36,dy:2+Math.random()*2})}
+  if(timer%12===0)bullets.push({x:player.x+18,y:player.y-10,dy:-10});
+  ctx.fillStyle='#050810';ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle='#fff';for(let i=0;i<30;i++)ctx.fillRect((i*73+Date.now()/20)%canvas.width,(i*47)%canvas.height,2,2);
+  ctx.fillStyle='#00d2ff';ctx.font='bold 14px Poppins';ctx.fillText('CAN: '+player.life,16,24);
+  // oyuncu gemi
+  ctx.fillStyle='#58a6ff';ctx.beginPath();ctx.moveTo(player.x+20,player.y);ctx.lineTo(player.x,player.y+40);ctx.lineTo(player.x+40,player.y+40);ctx.fill();
+  bullets.forEach(b=>{b.y+=b.dy;ctx.fillStyle='#ffe600';ctx.fillRect(b.x,b.y,4,14)});
+  bullets=bullets.filter(b=>b.y>-20);
+  for(let i=enemies.length-1;i>=0;i--){let e=enemies[i];e.y+=e.dy;ctx.fillStyle='#ff4757';ctx.fillRect(e.x,e.y,e.w,e.h);ctx.fillStyle='#fff';ctx.fillRect(e.x+8,e.y+14,20,4);
+    if(e.y>canvas.height){enemies.splice(i,1);continue}
+    if(Math.abs(e.x-player.x)<34&&Math.abs(e.y-player.y)<34){enemies.splice(i,1);player.life--;playSound('crash');if(player.life<=0){gameOver('Gemini patlattılar!');return}}
+    for(let j=bullets.length-1;j>=0;j--){if(Math.abs(bullets[j].x-e.x)<24&&Math.abs(bullets[j].y-e.y)<24){enemies.splice(i,1);bullets.splice(j,1);setScore(score+10);playSound('point');break}}
+  }
+}
 
-        function selectSkin(index) {
-            currentSkin = skins[index];
-            document.querySelectorAll('.skin-btn').forEach((btn, i) => {
-                btn.classList.toggle('active', i === index);
-            });
-        }
+/* ============ 3 - GÖLGE / YARIŞ (ortak koşu mantığı) ============ */
+function runnerUpdate(isCar){
+  if(keys['ArrowLeft']||keys['a']){if(isCar)carX=Math.max(40,carX-6);else player.x=Math.max(10,player.x-6)}
+  if(keys['ArrowRight']||keys['d']){if(isCar)carX=Math.min(canvas.width-40,carX+6);else player.x=Math.min(canvas.width-50,player.x+6)}
+  // zıplama gölge için
+  if(!isCar){shadowDy+=0.7;shadowY+=shadowDy;let g=canvas.height-100;if(shadowY>=g){shadowY=g;shadowDy=0;player.grounded=true}}
+  timer++; if(timer>50){timer=0;obstacles.push({x:20+Math.random()*(canvas.width-80),y:-40,w:isCar?54:40,h:isCar?90:50,speed:5+score/20})}
+  ctx.fillStyle=isCar?'#111':'#0d1117';ctx.fillRect(0,0,canvas.width,canvas.height);
+  if(isCar){ctx.fillStyle='#333';ctx.fillRect(canvas.width/2-90,0,180,canvas.height);ctx.fillStyle='#ffd700';ctx.setLineDash([20,20]);ctx.beginPath();ctx.moveTo(canvas.width/2,0);ctx.lineTo(canvas.width/2,canvas.height);ctx.stroke();ctx.setLineDash([]);}
+  else{ctx.fillStyle='#30363d';ctx.fillRect(0,canvas.height-55,canvas.width,55)}
+  for(let i=obstacles.length-1;i>=0;i--){let o=obstacles[i];o.y+=o.speed;
+    ctx.fillStyle=isCar?'#ff4757':'#bc8cff';ctx.fillRect(o.x,o.y,o.w,o.h);
+    let px=isCar?carX:player.x,py=isCar?canvas.height-130:shadowY,pw=isCar?44:40,ph=isCar?80:50;
+    if(Math.abs(o.x+o.w/2-(px+pw/2))<pw/2+o.w/2-8&&Math.abs(o.y+o.h/2-(py+ph/2))<ph/2+o.h/2-8){gameOver(isCar?'Kaza yaptın!':'Engele takıldın!');return}
+    if(o.y>canvas.height){obstacles.splice(i,1);setScore(score+1)}
+  }
+  if(isCar){ctx.fillStyle=currentSkin.color;ctx.fillRect(carX-22,canvas.height-130,44,80);ctx.fillStyle='#0d1117';ctx.fillRect(carX-16,canvas.height-110,32,20)}
+  else{ctx.fillStyle='#1a1a2e';ctx.beginPath();ctx.arc(player.x+20,shadowY+15,20,0,Math.PI*2);ctx.fill();ctx.fillStyle='#bc8cff';ctx.fillRect(player.x,shadowY+30,40,30)}
+}
 
-        // --- OYUN MOTORU ---
-        const canvas = document.getElementById('gameCanvas');
-        const ctx = canvas.getContext('2d');
-        const scoreElement = document.getElementById('score');
-        const highScoreElement = document.getElementById('highScore');
-        const overlay = document.getElementById('overlay');
-        const skinSelector = document.getElementById('skinSelector');
-        const startBtn = document.getElementById('startBtn');
-        const gameScreen = document.getElementById('game-screen');
+/* ============ 4 - HAFIZA ============ */
+let firstCard=null,lockBoard=false,moves=0;
+function startMemory(){
+  memoryWrap.classList.remove('hidden');canvas.classList.add('hidden');
+  let emojis=['🔺','🚀','🧩','🥷','🏎️','🎮','⭐','🔥'];
+  let cards=[...emojis,...emojis].sort(()=>Math.random()-.5);
+  let board=document.getElementById('memoryBoard');board.innerHTML='';moves=0;document.getElementById('moves').innerText='0';firstCard=null;lockBoard=false;
+  cards.forEach(e=>{let d=document.createElement('div');d.className='mcard';d.textContent='?';d.dataset.val=e;
+    d.onclick=()=>{if(lockBoard||d.classList.contains('open')||d.classList.contains('done'))return;d.classList.add('open');d.textContent=e;playSound('point');
+      if(!firstCard){firstCard=d}else{moves++;document.getElementById('moves').innerText=moves;
+        if(firstCard.dataset.val===e){firstCard.classList.add('done');d.classList.add('done');firstCard=null;if(document.querySelectorAll('.done').length===16)winGame(`Hepsini ${moves} hamlede buldün!`)}
+        else{lockBoard=true;let a=firstCard;firstCard=null;setTimeout(()=>{a.classList.remove('open');a.textContent='?';d.classList.remove('open');d.textContent='?';lockBoard=false},600)}
+      }};board.appendChild(d)});
+}
+function openGame(name) {
+  currentGame = name;
+  highScore = localStorage.getItem('baroHigh_' + name) || 0;
+  highEl.innerText = highScore;
+  menuScreen.style.display = 'none';
+  gameScreen.style.display = 'flex';
+  memoryWrap.classList.add('hidden');
+  canvas.classList.remove('hidden');
+  touchControls.classList.toggle('hidden', name === 'memory');
 
-        let animationId;
-        let isPlaying = false;
-        let score = 0;
-        let highScore = localStorage.getItem('cubeHighScore') || 0;
-        highScoreElement.innerText = highScore;
+  setTimeout(() => {
+    resetAll();
+    overlay.classList.remove('hidden');
+    skinSelector.classList.toggle('hidden', name === 'memory');
+    if (name === 'cube') {
+      document.getElementById('overlayTitle').innerText = 'Küpün Kaçışı PRO';
+      document.getElementById('overlayText').innerText = 'Çift zıplama var! 2 kere bas. Altınları topla +5 puan.';
+    }
+    if (name === 'space') {
+      document.getElementById('overlayTitle').innerText = 'Uzay Savaşı';
+      document.getElementById('overlayText').innerText = 'Sola sağa git, ateş otomatik. 3 canın var.';
+    }
+    if (name === 'memory') {
+      document.getElementById('overlayTitle').innerText = 'Zeka Küpü';
+      document.getElementById('overlayText').innerText = 'Aynı kartları bul.';
+      startMemory();
+    }
+    if (name === 'shadow') {
+      document.getElementById('overlayTitle').innerText = 'Gölge Savaşçı';
+      document.getElementById('overlayText').innerText = 'Sola sağa kaç, Boşluk ile zıpla.';
+    }
+    if (name === 'racer') {
+      document.getElementById('overlayTitle').innerText = 'Hız Tutkunu';
+      document.getElementById('overlayText').innerText = 'Sola sağa git, trafiğe çarpma.';
+    }
+    startBtn.innerText = 'BAŞLA';
+  }, 50);
+}
 
-        // ZORLUK AYARLARI (Daha zor yaptım)
-        let gameSpeed = 9; 
-        const gravity = 0.8; 
-        const jumpPower = -14;
+function startGame() {
+  resetAll();
+  isPlaying = true;
+  overlay.classList.add('hidden');
+  if (currentGame === 'memory') {
+    startMemory();
+    return;
+  }
+  loop();
+}
 
-        const player = { x: 80, y: 0, size: 40, dy: 0, isGrounded: false, rotation: 0 };
-        let particles = [];
-        let obstacles = [];
-        let obstacleTimer = 0;
-        let obstacleInterval = 65; // Engeller daha sık çıkacak
+function goToMenu() {
+  menuScreen.style.display = 'flex';
+  gameScreen.style.display = 'none';
+  isPlaying = false;
+  cancelAnimationFrame(animationId);
+}
 
-        function resizeCanvas() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-            const floorY = canvas.height - player.size - 55;
-            if(player.isGrounded) player.y = floorY;
-        }
-        window.addEventListener('resize', resizeCanvas);
+function doJump() {
+  if (currentGame === 'cube') cubeJump();
+  if (currentGame === 'shadow' && player.grounded) {
+    shadowDy = -13;
+    player.grounded = false;
+    playSound('jump');
+  }
+}
 
-        function jump() {
-            if (isPlaying && player.isGrounded) {
-                player.dy = jumpPower;
-                player.isGrounded = false;
-                playSound('jump');
-                createParticles(player.x + player.size/2, player.y + player.size, currentSkin.color, 5);
-            }
-        }
+canvas.addEventListener('mousedown', doJump);
+canvas.addEventListener('touchstart', (e) => {
+  e.preventDefault();
+  doJump();
+}, { passive: false });
 
-        canvas.addEventListener('mousedown', jump);
-        canvas.addEventListener('touchstart', (e) => { e.preventDefault(); jump(); }, {passive: false});
-        document.addEventListener('keydown', (e) => {
-            if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); jump(); }
-        });
+document.addEventListener('keydown', (e) => {
+  keys[e.key] = true;
+  if (e.code === 'Space') {
+    e.preventDefault();
+    doJump();
+  }
+});
+document.addEventListener('keyup', (e) => {
+  keys[e.key] = false;
+});
 
-        function createParticles(x, y, color, count) {
-            for(let i=0; i<count; i++) {
-                particles.push({
-                    x: x, y: y,
-                    dx: (Math.random() - 0.5) * 8,
-                    dy: (Math.random() - 0.5) * 8 - 2,
-                    life: 1, color: color, size: Math.random() * 5 + 2
-                });
-            }
-        }
+let btnL = document.getElementById('btnLeft');
+let btnR = document.getElementById('btnRight');
+let btnJ = document.getElementById('btnJump');
 
-        function resetGame() {
-            score = 0; gameSpeed = 9; 
-            player.y = canvas.height - player.size - 55;
-            player.dy = 0; player.rotation = 0;
-            obstacles = []; particles = []; obstacleTimer = 0;
-            scoreElement.innerText = score;
-            isPlaying = false;
-            resizeCanvas();
-        }
+btnL.addEventListener('touchstart', () => keys['ArrowLeft'] = true);
+btnL.addEventListener('touchend', () => keys['ArrowLeft'] = false);
+btnR.addEventListener('touchstart', () => keys['ArrowRight'] = true);
+btnR.addEventListener('touchend', () => keys['ArrowRight'] = false);
+btnJ.addEventListener('touchstart', doJump);
 
-        function startGame() {
-            resetGame();
-            isPlaying = true;
-            overlay.classList.add('hidden');
-            gameLoop();
-        }
-
-        function gameOver() {
-            isPlaying = false;
-            playSound('crash');
-            cancelAnimationFrame(animationId);
-            
-            gameScreen.classList.add('shake');
-            setTimeout(() => gameScreen.classList.remove('shake'), 400);
-            createParticles(player.x + player.size/2, player.y + player.size/2, currentSkin.color, 30);
-
-            if(score > highScore) {
-                highScore = score;
-                localStorage.setItem('cubeHighScore', highScore);
-                highScoreElement.innerText = highScore;
-            }
-
-            setTimeout(() => {
-                overlay.classList.remove('hidden');
-                skinSelector.classList.add('hidden');
-                document.getElementById('overlayTitle').innerText = "ÇARPTIN! 💥";
-                document.getElementById('overlayText').innerHTML = `Skorun: <strong>${score}</strong><br>Rekorun: <strong>${highScore}</strong>`;
-                startBtn.innerText = "TEKRAR DENE";
-            }, 500);
-        }
-
-        function spawnObstacle() {
-            const type = Math.random();
-            let obs = { x: canvas.width, passed: false, type: '' };
-
-            if (type < 0.3) {
-                obs.type = 'spike'; obs.w = 35; obs.h = 35; obs.y = canvas.height - obs.h - 55;
-            } else if (type < 0.6) {
-                obs.type = 'tall_spike'; obs.w = 40; obs.h = 65; obs.y = canvas.height - obs.h - 55;
-            } else if (type < 0.85) {
-                obs.type = 'double_spike'; obs.w = 70; obs.h = 35; obs.y = canvas.height - obs.h - 55;
-            } else {
-                obs.type = 'flyer'; obs.w = 40; obs.h = 40; obs.y = canvas.height - 160 - Math.random() * 40;
-            }
-            obstacles.push(obs);
-        }
-
-        function drawBackground() {
-            let gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
-            gradient.addColorStop(0, '#0d1117'); gradient.addColorStop(1, '#161b22');
-            ctx.fillStyle = gradient; ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            ctx.strokeStyle = 'rgba(88, 166, 255, 0.05)';
-            ctx.lineWidth = 2;
-            const gridSize = 60;
-            const offset = (Date.now() * 0.005 * gameSpeed) % gridSize;
-
-            for (let x = -gridSize; x < canvas.width + gridSize; x += gridSize) {
-                ctx.beginPath(); ctx.moveTo(x - offset, 0); ctx.lineTo(x - offset, canvas.height); ctx.stroke();
-            }
-
-            ctx.fillStyle = '#30363d';
-            ctx.fillRect(0, canvas.height - 55, canvas.width, 55);
-            ctx.shadowBlur = 20; ctx.shadowColor = currentSkin.color;
-            ctx.fillStyle = currentSkin.color;
-            ctx.fillRect(0, canvas.height - 55, canvas.width, 4);
-            ctx.shadowBlur = 0;
-        }
-
-        function gameLoop() {
-            if (!isPlaying) return;
-
-            drawBackground();
-
-            player.dy += gravity;
-            player.y += player.dy;
-
-            const floorY = canvas.height - player.size - 55;
-            if (player.y > floorY) {
-                player.y = floorY; player.dy = 0; player.isGrounded = true;
-                player.rotation = Math.round(player.rotation / (Math.PI/2)) * (Math.PI/2);
-            } else {
-                player.rotation += 0.18;
-            }
-
-            ctx.save();
-            ctx.translate(player.x + player.size/2, player.y + player.size/2);
-            ctx.rotate(player.rotation);
-            
-            ctx.shadowBlur = 25; ctx.shadowColor = currentSkin.glow;
-            ctx.fillStyle = currentSkin.color;
-            ctx.fillRect(-player.size/2, -player.size/2, player.size, player.size);
-            
-            ctx.fillStyle = '#0d1117';
-            ctx.fillRect(-player.size/2 + 6, -player.size/2 + 6, player.size - 12, player.size - 12);
-            ctx.fillStyle = currentSkin.color;
-            ctx.fillRect(-5, -5, 10, 10);
-            ctx.restore();
-
-            for(let i = particles.length - 1; i >= 0; i--) {
-                let p = particles[i];
-                p.x += p.dx; p.y += p.dy; p.dy += 0.2; p.life -= 0.03;
-                if(p.life <= 0) { particles.splice(i, 1); continue; }
-                ctx.globalAlpha = p.life;
-                ctx.fillStyle = p.color;
-                ctx.fillRect(p.x, p.y, p.size, p.size);
-                ctx.globalAlpha = 1;
-            }
-
-            obstacleTimer++;
-            if (obstacleTimer > obstacleInterval) {
-                spawnObstacle();
-                obstacleTimer = 0;
-                if(obstacleInterval > 40) obstacleInterval -= 0.8;
-                if(gameSpeed < 18) gameSpeed += 0.15; 
-            }
-
-            for (let i = obstacles.length - 1; i >= 0; i--) {
-                let obs = obstacles[i];
-                obs.x -= gameSpeed;
-
-                let pCX = player.x + player.size/2, pCY = player.y + player.size/2;
-                let oCX = obs.x + obs.w/2, oCY = obs.y + obs.h/2;
-                
-                let tolerance = 10; // Kıl payı kurtarma toleransı
-                if (Math.abs(pCX - oCX) < (player.size/2 + obs.w/2 - tolerance) && 
-                    Math.abs(pCY - oCY) < (player.size/2 + obs.h/2 - tolerance)) {
-                    gameOver();
-                    return;
-                }
-
-                if (!obs.passed && obs.x + obs.w < player.x) {
-                    obs.passed = true; score++;
-                    scoreElement.innerText = score;
-                    playSound('point');
-                }
-
-                ctx.shadowBlur = 15; ctx.shadowColor = '#ff7b72';
-                ctx.fillSty
+resizeCanvas();
+</script>
+</body>
+</html>
