@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ders Arası | Baro-BT</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: #0d1117;
+            color: #c9d1d9;
+            overflow-x: hidden;
+        }
+
+        /* Üst Menü */
+        header {
+            background: rgba(13, 17, 23, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid #30363d;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 800;
+            color: #58a6ff;
+            letter-spacing: 1px;
+        }
+
+        .created-by {
+            font-size: 14px;
+            font-weight: 600;
+            color: #8b949e;
+            background: #161b22;
+            padding: 6px 15px;
+            border-radius: 20px;
+            border: 1px solid #30363d;
+        }
+
+        .created-by span {
+            color: #ff7b72;
+        }
+
+        /* Ana Bölüm */
+        .hero {
+            min-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 40px 20px;
+            background: radial-gradient(circle at center, #161b22 0%, #0d1117 100%);
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            background: linear-gradient(90deg, #58a6ff, #bc8cff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 600px;
+            margin-bottom: 40px;
+            color: #8b949e;
+        }
+
+        /* Oyun Kartları */
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            padding: 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .game-card {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-card:hover {
+            transform: translateY(-10px);
+            border-color: #58a6ff;
+            box-shadow: 0 10px 30px rgba(88, 166, 255, 0.2);
+        }
+
+        .game-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: #fff;
+        }
+
+        .game-card p {
+            font-size: 0.9rem;
+            color: #8b949e;
+        }
+
+        .game-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        /* Ders Modu Butonu */
+        .ders-modu {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #238636;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(35, 134, 54, 0.4);
+            transition: all 0.3s;
+            border: none;
+            z-index: 1000;
+            font-size: 1rem;
+        }
+
+        .ders-modu:hover {
+            background: #2ea043;
+            transform: scale(1.05);
+        }
+
+        /* Ders Modu Aktif */
+        .ders-modu-aktif * {
+            font-family: 'Times New Roman', Times, serif !important;
+            background-color: white !important;
+            color: black !important;
+            border-color: #ccc !important;
+            box-shadow: none !important;
+        }
+
+        .ders-modu-aktif .hero h1 {
+            -webkit-text-fill-color: black;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">Ders Arası</div>
+        <div class="created-by">Created by <span>Baro-BT</span></div>
+    </header>
+
+    <div class="hero">
+        <h1>Eğlence ve Zeka Merkezi</h1>
+        <p>Ders aralarında zihnini dinlendir, reflekslerini geliştir. Tamamen dokunmatik uyumlu, akıllı tahtalara özel tasarım.</p>
+    </div>
+
+    <div class="game-grid">
+        <!-- Oyun Kartları -->
+        <div class="game-card">
+            <div class="game-icon">🐍</div>
+            <h3>Yılan Oyunu</h3>
+            <p>Klavye okları veya ekrandaki butonlarla oyna.</p>
+        </div>
+        <div class="game-card">
+            <div class="game-icon">🔢</div>
+            <h3>2048</h3>
+            <p>Kaydır veya kaydırma hareketiyle birleştir.</p>
+        </div>
+        <div class="game-card">
+            <div class="game-icon">🧠</div>
+            <h3>Hafıza Kartları</h3>
+            <p>Dokunmatik dostu, hafızanı test et.</p>
+        </div>
+        <div class="game-card">
+            <div class="game-icon">🧱</div>
+            <h3>Tetris</h3>
+            <p>Ekran butonları ile blokları düşür.</p>
+        </div>
+        <div class="game-card">
+            <div class="game-icon">✌️</div>
+            <h3>Taş Kağıt Makas</h3>
+            <p>Bilgisayara karşı büyük butonlarla oyna.</p>
+        </div>
+        <div class="game-card">
+            <div class="game-icon">💣</div>
+            <h3>Mayın Tarlası</h3>
+            <p>Dikkatli ol, dokunmatik mod desteği.</p>
+        </div>
+    </div>
+
+    <!-- Ders Modu -->
+    <button class="ders-modu" onclick="dersModu()">📚 Ders Modu</button>
+
+    <script>
+        function dersModu() {
+            document.body.classList.toggle('ders-modu-aktif');
+            const btn = document.querySelector('.ders-modu');
+            if(document.body.classList.contains('ders-modu-aktif')) {
+                btn.innerText = '🎮 Oyun Moduna Dön';
+                btn.style.background = '#d32f2f';
+            } else {
+                btn.innerText = '📚 Ders Modu';
+                btn.style.background = '#238636';
+            }
+        }
+    </script>
+</body>
+      </html>
