@@ -8,224 +8,136 @@
         @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap');
 
         * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+            margin: 0; padding: 0; box-sizing: border-box;
             font-family: 'Poppins', sans-serif;
-            user-select: none;
-            -webkit-tap-highlight-color: transparent;
+            user-select: none; -webkit-tap-highlight-color: transparent;
         }
 
         body {
-            background-color: #0d1117;
-            color: #c9d1d9;
-            overflow: hidden; /* Oyun için kaydırmayı kapat */
-            display: flex;
-            flex-direction: column;
-            height: 100vh;
+            background-color: #0d1117; color: #c9d1d9;
+            overflow: hidden; display: flex; flex-direction: column; height: 100vh;
         }
 
         /* Üst Menü */
         header {
-            background: rgba(13, 17, 23, 0.95);
-            backdrop-filter: blur(10px);
-            padding: 15px 30px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            position: sticky;
-            top: 0;
-            z-index: 100;
+            background: rgba(13, 17, 23, 0.95); backdrop-filter: blur(10px);
+            padding: 15px 30px; display: flex; justify-content: space-between;
+            align-items: center; position: sticky; top: 0; z-index: 100;
             border-bottom: 1px solid #30363d;
         }
 
         .logo {
-            font-size: 24px;
-            font-weight: 800;
-            color: #58a6ff;
-            letter-spacing: 1px;
-            cursor: pointer;
+            font-size: 24px; font-weight: 800; color: #58a6ff;
+            letter-spacing: 1px; cursor: pointer;
             text-shadow: 0 0 10px rgba(88, 166, 255, 0.5);
         }
 
         .created-by {
-            font-size: 14px;
-            font-weight: 600;
-            color: #8b949e;
-            background: #161b22;
-            padding: 6px 15px;
-            border-radius: 20px;
+            font-size: 14px; font-weight: 600; color: #8b949e;
+            background: #161b22; padding: 6px 15px; border-radius: 20px;
             border: 1px solid #30363d;
         }
-
         .created-by span { color: #ff7b72; }
 
-        /* Ana Ekran (Menü) */
+        /* Ana Menü */
         #menu-screen {
-            flex: 1;
-            padding: 40px 20px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            animation: fadeIn 0.5s ease;
-            overflow-y: auto;
+            flex: 1; padding: 40px 20px; display: flex; flex-direction: column;
+            align-items: center; animation: fadeIn 0.5s ease; overflow-y: auto;
         }
 
         .hero h1 {
-            font-size: 3rem;
-            margin-bottom: 10px;
+            font-size: 3rem; margin-bottom: 10px;
             background: linear-gradient(90deg, #58a6ff, #bc8cff);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
             text-align: center;
         }
 
         .hero p {
-            font-size: 1.1rem;
-            text-align: center;
-            color: #8b949e;
-            margin-bottom: 40px;
+            font-size: 1.1rem; text-align: center; color: #8b949e; margin-bottom: 30px;
         }
 
         .game-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 25px;
-            width: 100%;
-            max-width: 1000px;
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px; width: 100%; max-width: 1000px;
         }
 
         .game-card {
-            background: #161b22;
-            border: 1px solid #30363d;
-            border-radius: 15px;
-            padding: 30px;
-            text-align: center;
-            transition: all 0.3s ease;
-            cursor: pointer;
-            position: relative;
-            overflow: hidden;
+            background: #161b22; border: 1px solid #30363d; border-radius: 15px;
+            padding: 30px; text-align: center; transition: all 0.3s ease;
+            cursor: pointer; position: relative; overflow: hidden;
             box-shadow: 0 4px 15px rgba(0,0,0,0.2);
         }
 
-        .game-card:hover {
-            transform: translateY(-8px);
-            border-color: #bc8cff;
-            box-shadow: 0 10px 30px rgba(188, 140, 255, 0.2);
-        }
-
+        .game-card:hover { transform: translateY(-8px); border-color: #bc8cff; box-shadow: 0 10px 30px rgba(188, 140, 255, 0.2); }
         .game-card h3 { font-size: 1.8rem; margin-bottom: 10px; color: #fff; }
         .game-card p { font-size: 0.9rem; color: #8b949e; }
         .game-icon { font-size: 4rem; margin-bottom: 15px; }
 
         /* Oyun Ekranı */
         #game-screen {
-            display: none;
-            flex: 1;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-            background: #0d1117;
-            animation: fadeIn 0.3s ease;
-            width: 100%;
-            height: 100%;
+            display: none; flex: 1; flex-direction: column; align-items: center;
+            justify-content: center; position: relative; background: #0d1117;
+            animation: fadeIn 0.3s ease; width: 100%; height: 100%;
         }
 
-        /* Geri Butonu */
         .btn-back {
-            position: absolute;
-            top: 20px;
-            left: 20px;
-            background: rgba(22, 27, 34, 0.8);
-            color: #58a6ff;
-            border: 1px solid #58a6ff;
-            padding: 10px 20px;
-            border-radius: 8px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: 0.3s;
-            font-size: 1.1rem;
-            z-index: 50;
-            backdrop-filter: blur(5px);
+            position: absolute; top: 20px; left: 20px; background: rgba(22, 27, 34, 0.8);
+            color: #58a6ff; border: 1px solid #58a6ff; padding: 10px 20px;
+            border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.3s;
+            font-size: 1.1rem; z-index: 50; backdrop-filter: blur(5px);
         }
-        
         .btn-back:hover { background: rgba(88, 166, 255, 0.2); }
 
-        /* Skor */
         .skor-board {
-            position: absolute;
-            top: 20px;
-            right: 20px;
-            font-size: 1.5rem;
-            font-weight: 800;
-            color: #fff;
-            z-index: 50;
-            background: rgba(22, 27, 34, 0.8);
-            padding: 10px 20px;
-            border-radius: 8px;
-            border: 1px solid #30363d;
-            backdrop-filter: blur(5px);
+            position: absolute; top: 20px; right: 20px; font-size: 1.2rem;
+            font-weight: 800; color: #fff; z-index: 50; background: rgba(22, 27, 34, 0.8);
+            padding: 10px 20px; border-radius: 8px; border: 1px solid #30363d;
+            backdrop-filter: blur(5px); text-align: right; line-height: 1.4;
         }
-
         .skor-board span { color: #3fb950; }
+        .skor-board .high-score { font-size: 0.9rem; color: #8b949e; }
 
-        /* Oyun Tuvali (Canvas) */
-        canvas {
-            width: 100%;
-            height: 100%;
-            display: block;
-            cursor: pointer;
-        }
+        canvas { width: 100%; height: 100%; display: block; cursor: pointer; }
 
-        /* Başlangıç / Oyun Bitti Ekranı */
+        /* Overlay (Başlangıç & Bitiş) */
         .overlay {
-            position: absolute;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(13, 17, 23, 0.85);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            z-index: 40;
-            backdrop-filter: blur(8px);
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(13, 17, 23, 0.9); display: flex; flex-direction: column;
+            justify-content: center; align-items: center; z-index: 40; backdrop-filter: blur(8px);
         }
 
-        .overlay h2 { 
-            font-size: 3rem; 
-            color: #58a6ff; 
-            margin-bottom: 10px; 
-            text-shadow: 0 0 20px rgba(88, 166, 255, 0.5);
+        .overlay h2 { font-size: 3rem; color: #ff7b72; margin-bottom: 10px; text-shadow: 0 0 20px rgba(255, 123, 114, 0.5); }
+        .overlay p { font-size: 1.2rem; margin-bottom: 20px; color: #c9d1d9; text-align: center; line-height: 1.6; }
+
+        /* Skin Seçimi */
+        .skin-selector {
+            display: flex; gap: 15px; margin-bottom: 30px; background: #161b22;
+            padding: 15px 25px; border-radius: 50px; border: 1px solid #30363d;
         }
+        .skin-btn {
+            width: 40px; height: 40px; border-radius: 10px; cursor: pointer;
+            border: 3px solid transparent; transition: 0.2s;
+        }
+        .skin-btn.active { border-color: #fff; transform: scale(1.1); box-shadow: 0 0 15px currentColor; }
         
-        .overlay p { 
-            font-size: 1.2rem; 
-            margin-bottom: 30px; 
-            color: #c9d1d9; 
-            text-align: center; 
-            line-height: 1.6;
-        }
-
         .btn-start {
-            background: linear-gradient(90deg, #58a6ff, #bc8cff);
-            color: white;
-            padding: 15px 40px;
-            font-size: 1.5rem;
-            font-weight: 800;
-            border: none;
-            border-radius: 50px;
-            cursor: pointer;
-            box-shadow: 0 5px 20px rgba(188, 140, 255, 0.4);
-            transition: 0.3s;
+            background: linear-gradient(90deg, #58a6ff, #bc8cff); color: white;
+            padding: 15px 40px; font-size: 1.5rem; font-weight: 800;
+            border: none; border-radius: 50px; cursor: pointer;
+            box-shadow: 0 5px 20px rgba(188, 140, 255, 0.4); transition: 0.3s;
         }
-
         .btn-start:hover { transform: scale(1.05); box-shadow: 0 5px 30px rgba(188, 140, 255, 0.6); }
         .hidden { display: none !important; }
 
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
+        /* Ekran Sarsıntısı */
+        .shake { animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both; }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-2px, 0, 0); }
+            20%, 80% { transform: translate3d(4px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-6px, 0, 0); }
+            40%, 60% { transform: translate3d(6px, 0, 0); }
         }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     </style>
 </head>
 <body>
@@ -235,25 +147,38 @@
         <div class="created-by">Created by <span>Baro-BT</span></div>
     </header>
 
-    <!-- ANA MENÜ EKRANI -->
+    <!-- MENÜ EKRANI -->
     <div id="menu-screen">
         <div class="hero">
             <h1>Refleks ve Aksiyon</h1>
-            <p>Sıkıcı klasik oyunları unut. Akıllı tahtada tam gaz aksiyon!</p>
+            <p>Zorlu seviyeler, havalı grafikler ve tam gaz aksiyon!</p>
         </div>
 
         <div class="game-grid">
-            <!-- Geometrik Kaçış Kartı -->
             <div class="game-card" onclick="openGame()">
                 <div class="game-icon">🔺</div>
                 <h3>Küpün Kaçışı</h3>
-                <p>Zıpla, engellerden kaç, hızını koru! (Geometry Dash Tarzı)</p>
+                <p>Geometry Dash tarzı, zorlayıcı ve gelişmiş grafikler.</p>
             </div>
             
-            <!-- Gelecek Oyunlar -->
             <div class="game-card" style="opacity: 0.5; cursor: not-allowed;">
                 <div class="game-icon">🚀</div>
                 <h3>Uzay Savaşı</h3>
+                <p>Yakında eklenecek...</p>
+            </div>
+            <div class="game-card" style="opacity: 0.5; cursor: not-allowed;">
+                <div class="game-icon">🧩</div>
+                <h3>Zeka Küpü</h3>
+                <p>Yakında eklenecek...</p>
+            </div>
+            <div class="game-card" style="opacity: 0.5; cursor: not-allowed;">
+                <div class="game-icon">🥷</div>
+                <h3>Gölge Savaşçı</h3>
+                <p>Yakında eklenecek...</p>
+            </div>
+            <div class="game-card" style="opacity: 0.5; cursor: not-allowed;">
+                <div class="game-icon">🏎️</div>
+                <h3>Hız Tutkunu</h3>
                 <p>Yakında eklenecek...</p>
             </div>
         </div>
@@ -262,14 +187,26 @@
     <!-- OYUN EKRANI -->
     <div id="game-screen">
         <button class="btn-back" onclick="goToMenu()">← Menü</button>
-        <div class="skor-board">SKOR: <span id="score">0</span></div>
+        <div class="skor-board">
+            SKOR: <span id="score">0</span><br>
+            <span class="high-score">REKOR: <span id="highScore">0</span></span>
+        </div>
         
         <canvas id="gameCanvas"></canvas>
 
-        <!-- Başlangıç Ekranı -->
+        <!-- Başlangıç / Bitiş Ekranı -->
         <div class="overlay" id="overlay">
             <h2 id="overlayTitle">Küpün Kaçışı</h2>
-            <p id="overlayText">Ekrana dokun (veya Boşluk tuşuna bas) ve zıpla!<br>Yeşil dikenlere çarpmamaya çalış.</p>
+            <p id="overlayText">Zıplamak için ekrana dokun veya Boşluk tuşuna bas.</p>
+            
+            <!-- Skin Seçimi (Sadece başlangıçta görünür) -->
+            <div class="skin-selector" id="skinSelector">
+                <div class="skin-btn active" style="background: #00d2ff; color: #00d2ff;" onclick="selectSkin(0)"></div>
+                <div class="skin-btn" style="background: #ff4757; color: #ff4757;" onclick="selectSkin(1)"></div>
+                <div class="skin-btn" style="background: #2ed573; color: #2ed573;" onclick="selectSkin(2)"></div>
+                <div class="skin-btn" style="background: #ffa502; color: #ffa502;" onclick="selectSkin(3)"></div>
+            </div>
+
             <button class="btn-start" id="startBtn" onclick="startGame()">BAŞLA</button>
         </div>
     </div>
@@ -278,126 +215,120 @@
         // --- SES MOTORU ---
         const AudioContext = window.AudioContext || window.webkitAudioContext;
         let audioCtx;
-
         function playSound(type) {
             if (!audioCtx) audioCtx = new AudioContext();
-            const oscillator = audioCtx.createOscillator();
-            const gainNode = audioCtx.createGain();
-            oscillator.connect(gainNode);
-            gainNode.connect(audioCtx.destination);
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain); gain.connect(audioCtx.destination);
             
             if (type === 'jump') {
-                oscillator.type = 'sine';
-                oscillator.frequency.setValueAtTime(300, audioCtx.currentTime);
-                oscillator.frequency.exponentialRampToValueAtTime(600, audioCtx.currentTime + 0.1);
-                gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
-                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
-                oscillator.start(); oscillator.stop(audioCtx.currentTime + 0.1);
+                osc.type = 'sine'; osc.frequency.setValueAtTime(300, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(600, audioCtx.currentTime + 0.1);
+                gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.1);
             } else if (type === 'crash') {
-                oscillator.type = 'sawtooth';
-                oscillator.frequency.setValueAtTime(150, audioCtx.currentTime);
-                oscillator.frequency.exponentialRampToValueAtTime(20, audioCtx.currentTime + 0.4);
-                gainNode.gain.setValueAtTime(0.2, audioCtx.currentTime);
-                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
-                oscillator.start(); oscillator.stop(audioCtx.currentTime + 0.4);
+                osc.type = 'sawtooth'; osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(20, audioCtx.currentTime + 0.5);
+                gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.5);
             } else if (type === 'point') {
-                oscillator.type = 'square';
-                oscillator.frequency.setValueAtTime(1000, audioCtx.currentTime);
-                gainNode.gain.setValueAtTime(0.05, audioCtx.currentTime);
-                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.05);
-                oscillator.start(); oscillator.stop(audioCtx.currentTime + 0.05);
+                osc.type = 'square'; osc.frequency.setValueAtTime(1000, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.05);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.05);
             }
         }
 
-        // --- SAYFA GEÇİŞLERİ ---
-        const menuScreen = document.getElementById('menu-screen');
-        const gameScreen = document.getElementById('game-screen');
-        const overlay = document.getElementById('overlay');
+        // --- SKİN SEÇİMİ ---
+        const skins = [
+            { name: 'Neon Mavi', color: '#00d2ff', glow: 'rgba(0, 210, 255, 0.8)' },
+            { name: 'Ateş Kırmızısı', color: '#ff4757', glow: 'rgba(255, 71, 87, 0.8)' },
+            { name: 'Zehir Yeşili', color: '#2ed573', glow: 'rgba(46, 213, 115, 0.8)' },
+            { name: 'Sarı Şimşek', color: '#ffa502', glow: 'rgba(255, 165, 2, 0.8)' }
+        ];
+        let currentSkin = skins[0];
 
-        function openGame() {
-            menuScreen.style.display = 'none';
-            gameScreen.style.display = 'flex';
-            resetGame();
-            overlay.classList.remove('hidden');
-            document.getElementById('overlayTitle').innerText = "Küpün Kaçışı";
-            document.getElementById('overlayText').innerHTML = "Ekrana dokun veya Boşluk tuşuna bas!<br>Dikenlere çarpmadan ilerle.";
-            document.getElementById('startBtn').innerText = "BAŞLA";
-        }
-
-        function goToMenu() {
-            menuScreen.style.display = 'flex';
-            gameScreen.style.display = 'none';
-            isPlaying = false;
-            cancelAnimationFrame(animationId);
+        function selectSkin(index) {
+            currentSkin = skins[index];
+            document.querySelectorAll('.skin-btn').forEach((btn, i) => {
+                btn.classList.toggle('active', i === index);
+            });
         }
 
         // --- OYUN MOTORU ---
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
         const scoreElement = document.getElementById('score');
+        const highScoreElement = document.getElementById('highScore');
+        const overlay = document.getElementById('overlay');
+        const skinSelector = document.getElementById('skinSelector');
+        const startBtn = document.getElementById('startBtn');
+        const gameScreen = document.getElementById('game-screen');
 
         let animationId;
         let isPlaying = false;
         let score = 0;
-        let gameSpeed = 6;
-        let gravity = 0.6;
-        let jumpPower = -11;
+        let highScore = localStorage.getItem('cubeHighScore') || 0;
+        highScoreElement.innerText = highScore;
+
+        let gameSpeed = 7; // Zorluk için başlangıç hızı
+        const gravity = 0.7;
+        const jumpPower = -13;
+
+        // Oyuncu
+        const player = { x: 80, y: 0, size: 40, dy: 0, isGrounded: false, rotation: 0 };
         
-        // Oyuncu (Küp)
-        const player = {
-            x: 50,
-            y: 0,
-            size: 40,
-            dy: 0,
-            isGrounded: false,
-            rotation: 0
-        };
+        // Partiküller (Zıplama ve Çarpma efektleri için)
+        let particles = [];
 
         // Engeller
         let obstacles = [];
         let obstacleTimer = 0;
-        let obstacleInterval = 90; // Kaç karede bir engel çıkacak
-
-        // Arka plan
-        let bgOffset = 0;
+        let obstacleInterval = 80;
 
         function resizeCanvas() {
             canvas.width = window.innerWidth;
             canvas.height = window.innerHeight;
-            player.y = canvas.height - player.size - 50; // Zemine otur
+            player.y = canvas.height - player.size - 60;
         }
         window.addEventListener('resize', resizeCanvas);
         resizeCanvas();
 
-        // Zıplama Kontrolü
+        // Zıplama
         function jump() {
             if (isPlaying && player.isGrounded) {
                 player.dy = jumpPower;
                 player.isGrounded = false;
                 playSound('jump');
+                createParticles(player.x + player.size/2, player.y + player.size, currentSkin.color, 5); // Zıplama tozu
             }
         }
 
-        // Dokunmatik ve Klavye Dinleyicileri
         canvas.addEventListener('mousedown', jump);
         canvas.addEventListener('touchstart', (e) => { e.preventDefault(); jump(); }, {passive: false});
         document.addEventListener('keydown', (e) => {
-            if (e.code === 'Space' || e.code === 'ArrowUp') {
-                e.preventDefault(); // Sayfanın kaymasını engelle
-                jump();
-            }
+            if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); jump(); }
         });
 
+        function createParticles(x, y, color, count) {
+            for(let i=0; i<count; i++) {
+                particles.push({
+                    x: x, y: y,
+                    dx: (Math.random() - 0.5) * 8,
+                    dy: (Math.random() - 0.5) * 8 - 2, // Hafif yukarı
+                    life: 1, color: color, size: Math.random() * 5 + 2
+                });
+            }
+        }
+
         function resetGame() {
-            score = 0;
-            gameSpeed = 6;
-            player.y = canvas.height - player.size - 50;
-            player.dy = 0;
-            player.rotation = 0;
-            obstacles = [];
-            obstacleTimer = 0;
+            score = 0; gameSpeed = 7; 
+            player.y = canvas.height - player.size - 60;
+            player.dy = 0; player.rotation = 0;
+            obstacles = []; particles = []; obstacleTimer = 0;
             scoreElement.innerText = score;
-            bgOffset = 0;
             isPlaying = false;
         }
 
@@ -413,55 +344,73 @@
             playSound('crash');
             cancelAnimationFrame(animationId);
             
-            document.getElementById('overlayTitle').innerText = "ÇARPTIN! 💥";
-            document.getElementById('overlayText').innerHTML = `Skorun: <strong>${score}</strong><br>Tekrar denemek ister misin?`;
-            document.getElementById('startBtn').innerText = "TEKRAR DENE";
-            overlay.classList.remove('hidden');
+            // Ekran sarsıntısı efekti
+            gameScreen.classList.add('shake');
+            setTimeout(() => gameScreen.classList.remove('shake'), 400);
+
+            // Çarpma partikülleri
+            createParticles(player.x + player.size/2, player.y + player.size/2, currentSkin.color, 30);
+
+            if(score > highScore) {
+                highScore = score;
+                localStorage.setItem('cubeHighScore', highScore);
+                highScoreElement.innerText = highScore;
+            }
+
+            setTimeout(() => {
+                overlay.classList.remove('hidden');
+                skinSelector.classList.add('hidden'); // Oyun bittiğinde skini gizle
+                document.getElementById('overlayTitle').innerText = "ÇARPTIN! 💥";
+                document.getElementById('overlayText').innerHTML = `Skorun: <strong>${score}</strong><br>Rekorun: <strong>${highScore}</strong>`;
+                startBtn.innerText = "TEKRAR DENE";
+            }, 500); // Sarsıntı bitince menüyü göster
         }
 
         function spawnObstacle() {
-            const size = Math.random() * 30 + 30; // 30-60 arası boyut
-            obstacles.push({
-                x: canvas.width,
-                y: canvas.height - size - 50, // Zemine otur
-                size: size,
-                passed: false
-            });
+            const type = Math.random(); // Engel tipini rastgele seç
+            let obs = { x: canvas.width, passed: false, type: '' };
+
+            if (type < 0.4) {
+                // Standart Diken
+                obs.type = 'spike'; obs.w = 35; obs.h = 35;
+                obs.y = canvas.height - obs.h - 55;
+            } else if (type < 0.7) {
+                // Uzun Diken (Daha zor)
+                obs.type = 'tall_spike'; obs.w = 40; obs.h = 60;
+                obs.y = canvas.height - obs.h - 55;
+            } else if (type < 0.9) {
+                // Çift Diken
+                obs.type = 'double_spike'; obs.w = 70; obs.h = 35;
+                obs.y = canvas.height - obs.h - 55;
+            } else {
+                // Havada Uçan Engel
+                obs.type = 'flyer'; obs.w = 40; obs.h = 40;
+                obs.y = canvas.height - 150 - Math.random() * 50; // Havada
+            }
+            obstacles.push(obs);
         }
 
         function drawBackground() {
-            // Gökyüzü gradyanı
             let gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
-            gradient.addColorStop(0, '#0d1117');
-            gradient.addColorStop(1, '#161b22');
-            ctx.fillStyle = gradient;
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            gradient.addColorStop(0, '#0d1117'); gradient.addColorStop(1, '#161b22');
+            ctx.fillStyle = gradient; ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            // Hareketli Izgara (Retro hissiyat)
-            ctx.strokeStyle = 'rgba(88, 166, 255, 0.1)';
+            // Hareketli zemin izgarası (Derinlik efekti)
+            ctx.strokeStyle = 'rgba(88, 166, 255, 0.05)';
             ctx.lineWidth = 2;
-            const gridSize = 50;
-            const offset = (bgOffset % gridSize);
+            const gridSize = 60;
+            const offset = (Date.now() * 0.005 * gameSpeed) % gridSize;
 
             for (let x = -gridSize; x < canvas.width + gridSize; x += gridSize) {
-                ctx.beginPath();
-                ctx.moveTo(x - offset, 0);
-                ctx.lineTo(x - offset, canvas.height);
-                ctx.stroke();
-            }
-            for (let y = 0; y < canvas.height; y += gridSize) {
-                ctx.beginPath();
-                ctx.moveTo(0, y);
-                ctx.lineTo(canvas.width, y);
-                ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(x - offset, 0); ctx.lineTo(x - offset, canvas.height); ctx.stroke();
             }
 
-            // Zemin Çizgisi
-            ctx.fillStyle = '#58a6ff';
-            ctx.fillRect(0, canvas.height - 50, canvas.width, 5);
-            ctx.shadowBlur = 20;
-            ctx.shadowColor = '#58a6ff';
-            ctx.fillRect(0, canvas.height - 50, canvas.width, 5);
+            // Neon Zemin
+            ctx.fillStyle = '#30363d';
+            ctx.fillRect(0, canvas.height - 55, canvas.width, 55);
+            ctx.shadowBlur = 20; ctx.shadowColor = currentSkin.color;
+            ctx.fillStyle = currentSkin.color;
+            ctx.fillRect(0, canvas.height - 55, canvas.width, 4);
             ctx.shadowBlur = 0;
         }
 
@@ -469,104 +418,57 @@
             if (!isPlaying) return;
 
             drawBackground();
-            bgOffset += gameSpeed;
 
-            // Oyuncu Fiziği
+            // 1. Fizik
             player.dy += gravity;
             player.y += player.dy;
 
-            // Zemin Kontrolü
-            const floorY = canvas.height - player.size - 45; // 45 zemin çizgisi
+            // Zemine değme
+            const floorY = canvas.height - player.size - 55;
             if (player.y > floorY) {
-                player.y = floorY;
-                player.dy = 0;
-                player.isGrounded = true;
-                
-                // Dönmeyi sıfırla (zemindeyken düz dursun)
+                player.y = floorY; player.dy = 0; player.isGrounded = true;
                 player.rotation = Math.round(player.rotation / (Math.PI/2)) * (Math.PI/2);
             } else {
-                // Havadayken dön
-                player.rotation += 0.15;
+                player.rotation += 0.15; // Havada dön
             }
 
-            // Oyuncuyu Çiz
+            // 2. Küpü Çiz (Skin rengi ve parlaması ile)
             ctx.save();
             ctx.translate(player.x + player.size/2, player.y + player.size/2);
             ctx.rotate(player.rotation);
             
-            // Gölge efekti
-            ctx.shadowBlur = 15;
-            ctx.shadowColor = '#bc8cff';
-            
-            // Küp
-            ctx.fillStyle = '#bc8cff';
+            ctx.shadowBlur = 20; ctx.shadowColor = currentSkin.glow;
+            ctx.fillStyle = currentSkin.color;
             ctx.fillRect(-player.size/2, -player.size/2, player.size, player.size);
             
-            // İç kısım (havalı görünüm)
+            // İç kısım (Havalı çerçeve)
             ctx.fillStyle = '#0d1117';
-            ctx.fillRect(-player.size/2 + 8, -player.size/2 + 8, player.size - 16, player.size - 16);
-            
+            ctx.fillRect(-player.size/2 + 6, -player.size/2 + 6, player.size - 12, player.size - 12);
+            // Gözler (Küpün yönüne göre)
+            ctx.fillStyle = currentSkin.color;
+            ctx.fillRect(-5, -5, 10, 10);
             ctx.restore();
 
-            // Engelleri Çiz ve Kontrol Et
+            // 3. Partikülleri Çiz
+            for(let i = particles.length - 1; i >= 0; i--) {
+                let p = particles[i];
+                p.x += p.dx; p.y += p.dy; p.dy += 0.2; p.life -= 0.03;
+                if(p.life <= 0) { particles.splice(i, 1); continue; }
+                
+                ctx.globalAlpha = p.life;
+                ctx.fillStyle = p.color;
+                ctx.fillRect(p.x, p.y, p.size, p.size);
+                ctx.globalAlpha = 1;
+            }
+
+            // 4. Engeller
             obstacleTimer++;
             if (obstacleTimer > obstacleInterval) {
                 spawnObstacle();
                 obstacleTimer = 0;
-                // Zamanla hızlan ve sıklaştır
-                if(obstacleInterval > 50) obstacleInterval -= 0.5;
-                if(gameSpeed < 15) gameSpeed += 0.05;
+                if(obstacleInterval > 45) obstacleInterval -= 0.5; // Zamanla sıklaş
+                if(gameSpeed < 16) gameSpeed += 0.1; // Zamanla hızlan
             }
 
             for (let i = obstacles.length - 1; i >= 0; i--) {
-                let obs = obstacles[i];
-                obs.x -= gameSpeed;
-
-                // Çarpışma Kontrolü (Basit kutu çarpışması)
-                // Oyuncunun dönmesini es geçip merkez noktalarına bakalım (daha affedici)
-                let playerCenterX = player.x + player.size/2;
-                let playerCenterY = player.y + player.size/2;
-                let obsCenterX = obs.x + obs.size/2;
-                let obsCenterY = obs.y + obs.size/2;
-
-                let distX = Math.abs(playerCenterX - obsCenterX);
-                let distY = Math.abs(playerCenterY - obsCenterY);
-
-                if (distX < (player.size/2 + obs.size/2 - 10) && 
-                    distY < (player.size/2 + obs.size/2 - 10)) {
-                    gameOver();
-                    return;
-                }
-
-                // Skor Artır
-                if (!obs.passed && obs.x + obs.size < player.x) {
-                    obs.passed = true;
-                    score++;
-                    scoreElement.innerText = score;
-                    playSound('point');
-                }
-
-                // Çizim (Dikenler)
-                ctx.fillStyle = '#ff7b72';
-                ctx.shadowBlur = 10;
-                ctx.shadowColor = '#ff7b72';
-                
-                // Üçgen diken çizimi
-                ctx.beginPath();
-                ctx.moveTo(obs.x, obs.y + obs.size);
-                ctx.lineTo(obs.x + obs.size/2, obs.y);
-                ctx.lineTo(obs.x + obs.size, obs.y + obs.size);
-                ctx.fill();
-                ctx.shadowBlur = 0;
-
-                // Ekrandan çıkanları sil
-                if (obs.x + obs.size < 0) {
-                    obstacles.splice(i, 1);
-                }
-            }
-
-            animationId = requestAnimationFrame(gameLoop);
-        }
-    </script>
-</body>
-</html>
+      
