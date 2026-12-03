@@ -1,668 +1,734 @@
 <!DOCTYPE html>
-<html lang="tr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>DERS ARASI MEGA 60</title>
-<style>*{box-sizing:border-box;font-family:'Segoe UI',sans-serif}body{margin:0;background:#0a0a12;color:#fff}header{padding:14px;text-align:center;position:sticky;top:0;background:rgba(0,0,0,.9);z-index:10}h1{margin:0;font-size:26px}h1 span{color:#00e5ff}#userNameTop{background:#00e5ff;color:#000;font-weight:800;padding:6px 14px;border-radius:99px;display:inline-block;margin-top:8px}.menu{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px}.card{background:#161624;border:2px solid #2a2a3d;border-radius:16px;padding:14px 6px;text-align:center;cursor:pointer}.card.hot{border-color:#ff3b30;background:#2a1212}.card div{font-size:36px}.card b{font-size:13px;display:block}.card small{opacity:.6;font-size:10px}.page{display:none;padding:12px;max-width:800px;margin:auto}.page.active{display:block}.back{background:#222;color:#fff;border:0;padding:10px 16px;border-radius:99px;font-weight:700;cursor:pointer}.top-bar{display:flex;justify-content:space-between;align-items:center}.tag{background:#00e5ff;color:#000;font-weight:900;padding:8px 14px;border-radius:99px}.panel{background:#161624;border-radius:14px;padding:12px}.btn{background:#00e5ff;color:#000;border:0;padding:12px;border-radius:12px;font-weight:800;width:100%;cursor:pointer}.btn2{background:#222;color:#fff;border:1px solid #444;padding:10px;border-radius:10px;flex:1;font-weight:700;cursor:pointer}.row{display:flex;gap:8px}canvas{width:100%;max-width:420px;display:block;margin:auto;background:#111;border-radius:14px;border:3px solid #333}.score{text-align:center;font-weight:800;font-size:19px;margin:8px}#nameScreen{position:fixed;inset:0;background:#0a0a12;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}#nameScreen input{width:100%;max-width:320px;padding:14px;border-radius:12px;border:2px solid #00e5ff;background:#161624;color:#fff;font-size:19px;text-align:center;margin:14px 0}.ban{background:#f00;color:#fff;text-align:center;font-weight:900;padding:12px;border-radius:12px;border:3px solid yellow;margin-bottom:10px;font-size:18px;line-height:1.4}#xoxBoard{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:340px;margin:auto}.xox{aspect-ratio:1;background:#222;border-radius:12px;font-size:42px;display:flex;align-items:center;justify-content:center;cursor:pointer}#chessBoard{display:grid;grid-template-columns:repeat(8,1fr);max-width:400px;margin:auto;border:3px solid #333;border-radius:8px;overflow:hidden}.chess{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:30px;cursor:pointer}.reflex{height:240px;border-radius:14px;background:#222;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;cursor:pointer;text-align:center;padding:16px}.reflex.w{background:#b91c1c}.reflex.g{background:#16a34a}select,input,textarea{width:100%;padding:12px;border-radius:10px;background:#222;color:#fff;border:0;margin:6px 0}
-</style></head><body>
-<div id="nameScreen"><div style="font-size:60px">🎮</div><h1>DERS <span style="color:#00e5ff">ARASI MEGA</span></h1><p>60 APP TEK SİTEDE!</p><h2>İsmin ne aslanım?</h2><input id="nameInput" placeholder="İsmini yaz..." maxlength="15"><button class="btn" style="max-width:320px" onclick="saveName()">GİR 🚀</button></div>
-<header><h1>DERS <span>ARASI</span> MEGA 🎮</h1><div id="userNameTop">👤 Misafir</div></header>
-<div id="menuPage" class="page active"><div class="menu" id="menuGrid"></div></div>
-
-<div id="xoxPage" class="page"><div class="top-bar"><button class="back" onclick="goMenu()">←</button><div class="tag">👤 <span class="pName"></span></div></div><h2>XOX ❌⭕</h2><div class="panel"><div id="xoxBoard"></div><p id="xoxT" style="text-align:center;font-weight:800"></p><button class="btn" onclick="startXOX()">Sıfırla</button></div></div>
-
-<div id="reflexPage" class="page"><div class="top-bar"><button class="back" onclick="goMenu()">←</button><div class="tag">👤 <span class="pName"></span></div></div><h2>Refleks ⚡</h2><div class="panel"><div id="reflexBox" class="reflex w" onclick="reflexClick()">Başlamak için tıkla</div><p id="reflexR" style="text-align:center;font-weight:800"></p><div class="row"><button class="btn2" onclick="reflexHit(1)">🔵 1. Oyuncu</button><button class="btn2" onclick="reflexHit(2)">🔴 2. Oyuncu</button></div></div></div>
-
-<div id="tapPage" class="page"><div class="top-bar"><button class="back" onclick="goMenu()">←</button><div class="tag">👤 <span class="pName"></span></div></div><h2>Hızlı Basma 👆 - 10 SN</h2><div class="ban">⛔ AHMED İSİMLİ OYUNCUNUN OYNAMASI YASAKTIR LUTFEN OYNAMASİNİ ENGELLEYİNİZ⛔<br>LÜTFEN OYNAMASINI ENGELLEYİNİZ!<br><span style="font-size:13px">Yavaşlar izleyebilir sadece 😂</span></div><div class="panel"><div class="score" id="tapTimer">Hazır mısın?</div><div class="row"><button class="btn2" style="padding:26px;font-size:24px" onclick="tap(1)">🔵<br><span id="t1">0</span></button><button class="btn2" style="padding:26px;font-size:24px" onclick="tap(2)">🔴<br><span id="t2">0</span></button></div><button class="btn" style="margin-top:10px" onclick="startTap()">BAŞLAT</button><p id="tapR" style="text-align:center;font-weight:800"></p></div></div>
-
-<div id="tap2Page" class="page"><div class="top-bar"><button class="back" onclick="goMenu()">←</button><div class="tag">👤 <span class="pName"></span></div></div><h2>En Çok Basma 🏆 - 30 SN</h2><div class="ban">⛔ AHMED İSİMLİ OYUNCUNUM OYNAMASI YASAKTIR ⛔<br>LÜTFEN OYNAMASINI ENGELLEYİNİZ!<br><span style="font-size:13px">30 saniyede en çok basan kazanır!</span></div><div class="panel"><div class="score" id="tap2Timer">Hazır mısın? 30 saniye!</div><div class="row"><button class="btn2" style="padding:30px;font-size:26px" onclick="tap2(1)">🔵<br><span id="t2_1">0</span></button><button class="btn2" style="padding:30px;font-size:26px" onclick="tap2(2)">🔴<br><span id="t2_2">0</span></button></div><button class="btn" style="margin-top:10px" onclick="startTap2()">BAŞLAT - 30 SN</button><p id="tap2R" style="text-align:center;font-weight:800;font-size:18px"></p></div></div>
-
-<div id="chessPage" class="page"><div class="top-bar"><button class="back" onclick="goMenu()">←</button><div class="tag">👤 <span class="pName"></span></div></div><h2>Satranç ♟️</h2><div class="panel"><div class="row"><button class="btn2" onclick="setChessMode('2p')">1v1</button><button class="btn2" onclick="setChessMode('cpu')">CPU</button></div><p id="chessInfo" style="text-align:center;font-weight:800">Beyaz Başlar</p></div><div id="chessBoard"></div><button class="btn" style="margin-top:10px" onclick="resetChess()">Yeni Oyun</button></div>
-
-<div id="carPage" class="page"><div class="top-bar"><button class="back" onclick="goMenu()">←</button><div class="tag">👤 <span class="pName"></span></div></div><h2>Araba 🏎️</h2><div class="panel"><div class="score">Skor: <span id="carScore">0</span> | Rekor: <span id="carBest">0</span></div><canvas id="carCanvas" width="420" height="520"></canvas><div class="row" style="margin-top:10px"><button class="btn2" onpointerdown="carLeft=true" onpointerup="carLeft=false">◀</button><button class="btn2" onclick="carJump()">⬆ ZIPLA</button><button class="btn2" onpointerdown="carRight=true" onpointerup="carRight=false">▶</button></div><button class="btn" style="margin-top:10px" onclick="startCar()">BAŞLAT</button></div></div>
-
-<div id="kupPage" class="page"><div class="top-bar"><button class="back" onclick="goMenu()">←</button><div class="tag">👤 <span class="pName"></span></div></div><h2>KUP PRO ULTRA 🏆</h2><div class="panel"><div class="score">Skor: <span id="kupScore">0</span> | Can: <span id="kupLife">3</span> | Seviye: <span id="kupLvl">1</span></div><canvas id="kupCanvas" width="420" height="520"></canvas><div class="row" style="margin-top:10px"><button class="btn2" onpointerdown="kupLeft=true" onpointerup="kupLeft=false">◀</button><button class="btn2" onpointerdown="kupRight=true" onpointerup="kupRight=false">▶</button></div><button class="btn" style="margin-top:10px" onclick="startKup()">BAŞLAT</button><p style="text-align:center;opacity:.7">Kupaları yakala! Bombadan kaç!</p></div></div>
-
-<div id="spacePage" class="page"><div class="top-bar"><button class="back" onclick="goMenu()">←</button><div class="tag">👤 <span class="pName"></span></div></div><h2>UZAY SAVAŞI ✈️</h2><div class="panel"><div class="score">Skor: <span id="spaceScore">0</span> | Can: <span id="spaceLife">3</span></div><canvas id="spaceCanvas" width="420" height="520"></canvas><div class="row" style="margin-top:10px"><button class="btn2" onpointerdown="spLeft=true" onpointerup="spLeft=false">◀</button><button class="btn2" onclick="spaceShoot()">🔥 ATEŞ</button><button class="btn2" onpointerdown="spRight=true" onpointerup="spRight=false">▶</button></div><button class="btn" style="margin-top:10px" onclick="startSpace()">BAŞLAT</button></div></div>
-
-<div id="subwayPage" class="page"><div class="top-bar"><button class="back" onclick="goMenu()">←</button><div class="tag">👤 <span class="pName"></span></div></div><h2>SUBWAY KAÇIŞ 🏃</h2><div class="panel"><div class="score">Altın: <span id="subScore">0</span> | Mesafe: <span id="subDist">0</span>m</div><canvas id="subCanvas" width="420" height="520"></canvas><div class="row" style="margin-top:10px"><button class="btn2" onclick="subMove(-1)">◀ SOL</button><button class="btn2" onclick="subJump()">⬆ ZIPLA</button><button class="btn2" onclick="subMove(1)">SAĞ ▶</button></div><button class="btn" style="margin-top:10px" onclick="startSub()">BAŞLAT</button></div></div>
-
-<div id="genericPage" class="page"><div class="top-bar"><button class="back" onclick="goMenu()">←</button><div class="tag">👤 <span class="pName"></span></div></div><h2 id="genericTitle">Oyun</h2><div class="panel" id="genericBody"></div></div>
-
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>TENEFFÜS ARENA PRO</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
-<script>
-let myName=localStorage.getItem('playerName')||'';function updName(){document.querySelectorAll('.pName').forEach(e=>e.textContent=myName||'Kanka');document.getElementById('userNameTop').textContent='👤 '+(myName||'Misafir')}function saveName(){let v=document.getElementById('nameInput').value.trim();if(!v){alert('İsim yaz lan');return}myName=v;localStorage.setItem('playerName',v);document.getElementById('nameScreen').style.display='none';updName()}if(myName)document.getElementById('nameScreen').style.display='none';updName();
-let apps=[['xoxPage','❌⭕','XOX','Emoji Kapışma'],['reflexPage','⚡','Refleks','Kim Hızlı?'],['tapPage','👆','Hızlı Basma','10 SN - YASAKLI!'],['tap2Page','🏆','En Çok Basma','30 SN - YASAKLI!'],['chessPage','♟️','Satranç','1v1 / CPU'],['carPage','🏎️','Araba','Duvarlı'],['kupPage','🏆','KUP PRO','ULTRA'],['spacePage','✈️','UZAY','Savaş Uçağı'],['subwayPage','🏃','SUBWAY','Kaçış'],['snake','🐍','Yılan','Neon'],['flappy','🐤','Flappy','Tek Dokunuş'],['memory','🧠','Hafıza','Eşleştir'],['balloon','🎈','Balon','Patlat'],['mine','💣','Mayın','Dikkat'],['calc','🧮','Hesap','Makine'],['notes','📝','Notlar','Kaydet'],['timer','⏱️','Kronometre','Zaman'],['wheel','🎡','Çark','Karar Ver'],['coin','🪙','Yazı Tura','Şans'],['rps','✂️','Taş Kağıt','Makas'],['pomodoro','🍅','Pomodoro','Ders 25dk'],['love','❤️','Aşk Ölçer','% Kaç?'],['joke','😂','Fıkra','Gül'],['fortune','🔮','Fal','Kahve Falı'],['horoscope','⭐','Burç','Günlük'],['todo','✅','Yapılacak','Liste'],['weather','🌤️','Hava','İstanbul'],['currency','💱','Döviz','Çevir'],['password','🔐','Şifre','Üret'],['bmi','⚖️','BMI','Kilo'],['water','💧','Su','Hatırlat'],['quote','💡','Motivasyon','Söz'],['dream','💭','Rüya','Tabir'],['qr','📱','QR','Oluştur'],['piano','🎹','Piyano','Çal'],['drum','🥁','Bateri','Vur'],['tetris','🧱','Tetris','Mini'],['game2048','🔢','2048','Sayı'],['hangman','🪢','Adam Asmaca','Kelime'],['slot','🎰','Slot','Şans'],['horse','🐎','At Yarışı','Bahis'],['maze','🌀','Labirent','Çıkış'],['guess','🔮','Sayı Tahmin','1-100'],['mathrace','➗','Matematik','Yarış'],['colorcatch','🎨','Renk','Yakala'],['target','🎯','Hedef','Vur'],['word','📝','Kelime','Tahmin'],['diary','📓','Günlük','Yaz'],['alarm','⏰','Alarm','Kur'],['worldclock','🌍','Dünya Saati','Saat'],['calendar','📅','Takvim','Bugün'],['birthday','🎂','Doğum Günü','Sayaç'],['metronome','🎼','Metronom','Ritim'],['random','🎲','Rastgele','Seç'],['namepicker','👤','İsim Seç','Kura'],['classlot','🏫','Sınıf Kura','Tahta'],['sound','🔊','Şaka Ses','Korna'],['stopwatch','⏱️','Kronometre Pro','Pro'],['calc2','🧮','Hesap Pro','Gelişmiş']];
-document.getElementById('menuGrid').innerHTML=apps.map(a=>`<div class="card ${a[1]=='🏆'||a[1]=='✈️'||a[1]=='🏃'?'hot':''}" onclick="openApp('${a[0]}','${a[2]}')"><div>${a[1]}</div><b>${a[2]}</b><small>${a[3]}</small></div>`).join('');
-function openApp(id,title){if(!['xoxPage','reflexPage','tapPage','tap2Page','chessPage','carPage','kupPage','spacePage','subwayPage'].includes(id)){openGeneric(id,title);return}document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0)}
-function goMenu(){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById('menuPage').classList.add('active')}
-function openGeneric(id,title){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById('genericPage').classList.add('active');document.getElementById('genericTitle').textContent=title;let b=document.getElementById('genericBody');
-if(id=='calc'||id=='calc2')b.innerHTML=`<input id="calcIn" style="font-size:22px;text-align:right" readonly><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px">${['7','8','9','/','4','5','6','*','1','2','3','-','0','.','=','+'].map(c=>`<button class="btn2" style="padding:16px" onclick="calcPress('${c}')">${c}</button>`).join('')}<button class="btn" style="margin-top:8px" onclick="document.getElementById('calcIn').value=''">Temizle</button></div>`;
-else if(id=='coin')b.innerHTML=`<div style="font-size:80px;text-align:center" id="coinRes">🪙</div><button class="btn" onclick="document.getElementById('coinRes').textContent=Math.random()>.5?'👑 YAZI':'🦅 TURA'">AT!</button>`;
-else if(id=='wheel')b.innerHTML=`<input id="wheelIn" placeholder="Seçenekleri virgülle yaz"><button class="btn" style="margin-top:10px" onclick="let a=document.getElementById('wheelIn').value.split(',');alert('Kazanan: '+a[Math.floor(Math.random()*a.length)])">ÇEVİR 🎡</button>`;
-else if(id=='notes')b.innerHTML=`<textarea id="noteTxt" style="height:120px">${localStorage.getItem('notes')||''}</textarea><button class="btn" onclick="localStorage.setItem('notes',document.getElementById('noteTxt').value);alert('Kaydedildi!')">Kaydet</button>`;
-else if(id=='timer'||id=='stopwatch')b.innerHTML=`<div class="score" id="timerVal" style="font-size:40px">0</div><div class="row"><button class="btn2" onclick="timerStart()">Başlat</button><button class="btn2" onclick="clearInterval(timerIv)">Durdur</button></div>`;
-else if(id=='rps')b.innerHTML=`<div class="row"><button class="btn2" onclick="rpsPlay('🪨')">🪨</button><button class="btn2" onclick="rpsPlay('📄')">📄</button><button class="btn2" onclick="rpsPlay('✂️')">✂️</button></div><p id="rpsR" style="text-align:center;font-weight:800"></p>`;
-else if(id=='snake')b.innerHTML=`<canvas id="snakeC" width="300" height="300"></canvas><div class="row" style="margin-top:8px"><button class="btn2" onclick="snakeDir='left'">◀</button><button class="btn2" onclick="snakeDir='up'">⬆</button><button class="btn2" onclick="snakeDir='down'">⬇</button><button class="btn2" onclick="snakeDir='right'">▶</button></div><button class="btn" style="margin-top:8px" onclick="startSnake()">BAŞLAT</button>`;
-else if(id=='pomodoro')b.innerHTML=`<div class="score" style="font-size:48px" id="pomoT">25:00</div><button class="btn" onclick="let s=1500;setInterval(()=>{s--;let m=Math.floor(s/60);let ss=s%60;document.getElementById('pomoT').textContent=m+':'+(ss<10?'0':'')+ss},1000)">BAŞLAT 🍅</button>`;
-else if(id=='love')b.innerHTML=`<input id="love1" placeholder="Senin ismin"><input id="love2" placeholder="Onun ismi"><button class="btn" onclick="alert('Aşk Oranınız: '+Math.floor(Math.random()*40+60)+'% ❤️')">ÖLÇ ❤️</button>`;
-else if(id=='joke')b.innerHTML=`<p id="jokeT" style="text-align:center;font-size:18px">Fıkra için butona bas!</p><button class="btn" onclick="let j=['Temel telefona sim kart takmış','Nasrettin Hoca göle maya çalmış','Adam denize düşmüş çıkmış ıslanmış'];document.getElementById('jokeT').textContent=j[Math.floor(Math.random()*j.length)]">Fıkra Anlat 😂</button>`;
-else if(id=='fortune')b.innerHTML=`<button class="btn" onclick="alert('Falında: Yakında çok güzel bir teneffüs var! ☕')">FALIMA BAK 🔮</button>`;
-else if(id=='horoscope')b.innerHTML=`<select id="burc"><option>Koç</option><option>Boğa</option><option>İkizler</option><option>Yengeç</option><option>Aslan</option><option>Başak</option><option>Terazi</option><option>Akrep</option><option>Yay</option><option>Oğlak</option><option>Kova</option><option>Balık</option></select><button class="btn" onclick="alert(document.getElementById('burc').value+': Bugün şanslı günün! ⭐')">YORUMU GÖR</button>`;
-else if(id=='todo')b.innerHTML=`<input id="todoIn" placeholder="Yapılacak ekle..."><button class="btn" onclick="let v=document.getElementById('todoIn').value;let l=JSON.parse(localStorage.getItem('todo')||'[]');l.push(v);localStorage.setItem('todo',JSON.stringify(l));alert('Eklendi: '+v)">EKLE ✅</button><button class="btn2" style="width:100%;margin-top:8px" onclick="alert('Yapılacaklar: '+(JSON.parse(localStorage.getItem('todo')||'[]')).join(', '))">Listeyi Gör</button>`;
-else if(id=='weather')b.innerHTML=`<div style="text-align:center;font-size:60px">🌤️</div><p style="text-align:center;font-size:22px;font-weight:800">İstanbul: 18°C<br>Parçalı Bulutlu</p><p style="text-align:center">Teneffüs için ideal hava!</p>`;
-else if(id=='currency')b.innerHTML=`<input id="curIn" type="number" placeholder="TL yaz"><button class="btn" onclick="let v=document.getElementById('curIn').value;alert(v+' TL = '+(v/34).toFixed(2)+' Dolar 💵')">ÇEVİR 💱</button>`;
-else if(id=='password')b.innerHTML=`<p id="passOut" style="text-align:center;font-size:20px;font-weight:800">Şifre burada</p><button class="btn" onclick="let c='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz123456789!@#';let s='';for(let i=0;i<12;i++)s+=c[Math.floor(Math.random()*c.length)];document.getElementById('passOut').textContent=s">ÜRET 🔐</button>`;
-else if(id=='bmi')b.innerHTML=`<input id="bmiK" type="number" placeholder="Kilo (kg)"><input id="bmiB" type="number" placeholder="Boy (cm)"><button class="btn" onclick="let k=document.getElementById('bmiK').value;let boy=document.getElementById('bmiB').value/100;alert('BMI: '+(k/(boy*boy)).toFixed(1))">HESAPLA ⚖️</button>`;
-else if(id=='water')b.innerHTML=`<div style="text-align:center;font-size:60px">💧</div><button class="btn" onclick="let n=parseInt(localStorage.getItem('water')||0)+1;localStorage.setItem('water',n);alert('Toplam: '+n+' bardak 💧')">+1 BARDAK İÇTİM</button>`;
-else if(id=='quote')b.innerHTML=`<p id="qT" style="text-align:center;font-size:20px;font-weight:800">Motivasyon için bas!</p><button class="btn" onclick="let q=['Yapabilirsin aslanım!','Bugün senin günün!','Pes etme, kantin seni bekliyor'];document.getElementById('qT').textContent=q[Math.floor(Math.random()*q.length)]">SÖZ GETİR 💡</button>`;
-else if(id=='dream')b.innerHTML=`<input placeholder="Rüyanı yaz..."><button class="btn" onclick="alert('Rüyan: Yakında güzel bir haber alacaksın! 💭')">YORUMLA 💭</button>`;
-else if(id=='qr')b.innerHTML=`<input id="qrIn" placeholder="Link veya yazı yaz"><button class="btn" onclick="alert('QR fikri: '+document.getElementById('qrIn').value)">OLUŞTUR 📱</button>`;
-else if(id=='piano')b.innerHTML=`<div class="row">
-<button class="btn2" onclick="alert('Do 🎹')">Do</button>
-<button class="btn2" onclick="alert('Re 🎹')">Re</button>
-<button class="btn2" onclick="alert('Mi 🎹')">Mi</button>
-<button class="btn2" onclick="alert('Fa 🎹')">Fa</button>
-</div>`;
-else if(id=='drum')b.innerHTML=`<div class="row">
-<button class="btn2" onclick="alert('BOM! 🥁')">🥁</button>
-<button class="btn2" onclick="alert('TSS!')">🎵</button>
-</div>`;
-else if(id=='tetris')b.innerHTML=`<button class="btn" onclick="alert('Tetris Skoru: '+Math.floor(Math.random()*1000))">Oyna 🧱</button>`;
-else if(id=='game2048')b.innerHTML=`<p style="text-align:center">2048 - Sayıları birleştir!</p><button class="btn" onclick="alert('2048 Yakında Full!')">Oyna</button>`;
-else if(id=='hangman')b.innerHTML=`<p style="text-align:center">Kelime: _ _ _ _ (Okulda yenir)</p><button class="btn" onclick="alert('Cevap: TOST 😂')">Tahmin Et</button>`;
-else if(id=='slot')b.innerHTML=`<div style="font-size:50px;text-align:center" id="slotR">🎰 🎰 🎰</div><button class="btn" onclick="slotOyna()">ÇEVİR 🎰</button>`;
-else if(id=='horse')b.innerHTML=`<button class="btn" onclick="alert('Kazanan: Kara Şimşek 🐎')">Yarış Başlat 🐎</button>`;
-else if(id=='maze')b.innerHTML=`<p style="text-align:center">Labirent: 🟢 ➡️ 🔴</p><button class="btn" onclick="alert('Çıktın! 🏆')">Çıkışı Bul</button>`;
-else if(id=='guess')b.innerHTML=`<input id="guessIn" type="number" placeholder="1-100"><button class="btn" onclick="tahminEt()">TAHMİN ET</button>`;
-else if(id=='mathrace')b.innerHTML=`<p style="text-align:center">7 x 8 = ?</p><div class="row"><button class="btn2" onclick="alert('Yanlış')">54</button><button class="btn2" onclick="alert('DOĞRU! 56 🎉')">56</button><button class="btn2" onclick="alert('Yanlış')">48</button></div>`;
-else if(id=='colorcatch')b.innerHTML=`<p style="text-align:center">Yazı: <span style="color:#ff3b30">MAVİ</span></p><button class="btn" onclick="alert('Doğru! Kırmızı')">Kırmızı</button>`;
-else if(id=='target')b.innerHTML=`<div style="font-size:80px;text-align:center" onclick="alert('VURDUN! +100 🎯')">🎯</div>`;
-else if(id=='word')b.innerHTML=`<button class="btn" onclick="alert('Cevap: TAHTA 😂')">Tahmin Et</button>`;
-else if(id=='diary')b.innerHTML=`<textarea style="height:120px" placeholder="Bugün ne yaptın?"></textarea><button class="btn" onclick="alert('Kaydedildi! 📓')">Kaydet</button>`;
-else if(id=='alarm')b.innerHTML=`<input type="time"><button class="btn" onclick="alert('Alarm kuruldu! ⏰')">Kur</button>`;
-else if(id=='worldclock')b.innerHTML=`<p style="text-align:center">İstanbul: ${new Date().toLocaleTimeString()}<br>Londra: -2 saat<br>Tokyo: +6 saat</p>`;
-else if(id=='calendar')b.innerHTML=`<p style="text-align:center">Bugün: ${new Date().toLocaleDateString('tr-TR')}</p>`;
-else if(id=='birthday')b.innerHTML=`<input type="date"><button class="btn" onclick="alert('Doğum gününe az kaldı! 🎂')">Hesapla</button>`;
-else if(id=='metronome')b.innerHTML=`<button class="btn" onclick="alert('Tik Tak... 120 BPM')">BAŞLAT 🎼</button>`;
-else if(id=='random')b.innerHTML=`<button class="btn" onclick="alert('Sayı: '+Math.floor(Math.random()*100))">Sayı Üret 🎲</button>`;
-else if(id=='namepicker')b.innerHTML=`<input id="npIn" placeholder="İsimleri virgülle yaz"><button class="btn" onclick="isimSec()">SEÇ 👤</button>`;
-else if(id=='classlot')b.innerHTML=`<button class="btn" onclick="alert('Tahtaya kalkan: '+myName+' 😂')">KURA ÇEK 🏫</button>`;
-else if(id=='sound')b.innerHTML=`<div class="row"><button class="btn2" onclick="alert('BİİİP!')">📣</button><button class="btn2" onclick="alert('👏👏👏')">👏</button></div>`;
-else b.innerHTML=`<button class="btn" onclick="alert('Çok yakında! 🚀')">Oyna</button>`;
-}
-function slotOyna(){
-let e=['🍒','🍋','⭐','💎','🍕'];
-document.getElementById('slotR').textContent=e[Math.floor(Math.random()*5)]+' '+e[Math.floor(Math.random()*5)]+' '+e[Math.floor(Math.random()*5)];
-}
-function tahminEt(){
-let g=document.getElementById('guessIn').value;
-alert(g==42?'BİLDİN! 🎉':g<42?'Daha büyük':'Daha küçük');
-}
-function isimSec(){
-let a=document.getElementById('npIn').value.split(',');
-alert('Seçilen: '+a[Math.floor(Math.random()*a.length)]);
+<style>
+  :root {
+    --bg-dark: #0b0e17;
+    --bg-panel: #151b2b;
+    --bg-card: #1c2438;
+    --primary: #00f0ff;
+    --primary-shadow: #0099a8;
+    --accent: #ff2a6d;
+    --accent-shadow: #b01043;
+    --gold: #ffcc00;
+    --gold-shadow: #b88a00;
+    --green: #00e676;
+    --green-shadow: #00994d;
+    --purple: #a855f7;
+    --purple-shadow: #6b21a8;
+    --text: #ffffff;
+    --muted: #8b9bb4;
   }
-  let timerIv=0;
-let timerSec=0;
-function timerStart(){
-clearInterval(timerIv);
-timerIv=setInterval(()=>{
-timerSec++;
-document.getElementById('timerVal').textContent=timerSec;
-},1000);
-}
-function calcPress(c){
-let i=document.getElementById('calcIn');
-if(c=='='){
-try{i.value=eval(i.value)}
-catch(e){i.value='Hata'}
-}else{
-i.value+=c;
-}
-}
-function rpsPlay(p){
-let c=['🪨','📄','✂️'][Math.floor(Math.random()*3)];
-let sonuc='Berabere';
-if(p=='🪨'&&c=='✂️')sonuc='Kazandın!';
-if(p=='📄'&&c=='🪨')sonuc='Kazandın!';
-if(p=='✂️'&&c=='📄')sonuc='Kazandın!';
-if(p!=c&&sonuc=='Berabere')sonuc='Kaybettin!';
-document.getElementById('rpsR').textContent='Sen '+p+' - Rakip '+c+' - '+sonuc;
-}
-// XOX
-let xoxB=Array(9).fill('');
-let xoxT='X';
-let xoxOver=false;
-function startXOX(){
-xoxB=Array(9).fill('');
-xoxT='X';
-xoxOver=false;
-renderXOX();
-}
-function renderXOX(){
-let html='';
-for(let i=0;i<9;i++){
-html+='<div class="xox" onclick="playXOX('+i+')">'+xoxB[i]+'</div>';
-}
-document.getElementById('xoxBoard').innerHTML=html;
-document.getElementById('xoxT').textContent=xoxOver?'Bitti!':'Sıra: '+xoxT;
-}
-function playXOX(i){
-if(xoxB[i]||xoxOver)return;
-xoxB[i]=xoxT;
-let w=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-let kazanan='';
-for(let c of w){
-if(xoxB[c[0]]&&xoxB[c[0]]==xoxB[c[1]]&&xoxB[c[1]]==xoxB[c[2]]){
-kazanan=xoxB[c[0]];
-}
-}
-if(kazanan){
-xoxOver=true;
-document.getElementById('xoxT').textContent='Kazanan: '+kazanan;
-}else if(!xoxB.includes('')){
-xoxOver=true;
-document.getElementById('xoxT').textContent='Berabere';
-}else{
-xoxT=xoxT=='X'?'O':'X';
-}
-renderXOX();
-}
-startXOX();
-// REFLEKS
-let rState='idle';
-let rStart=0;
-let rTO;
-function reflexClick(){
-if(rState=='idle'){
-rState='wait';
-let b=document.getElementById('reflexBox');
-b.className='reflex w';
-b.textContent='Bekle...';
-rTO=setTimeout(()=>{
-rState='go';
-rStart=Date.now();
-b.className='reflex g';
-b.textContent='BAS!';
-},Math.random()*2000+1000);
-}else if(rState=='wait'){
-clearTimeout(rTO);
-rState='idle';
-document.getElementById('reflexR').textContent='Erken bastın!';
-let b=document.getElementById('reflexBox');
-b.className='reflex w';
-b.textContent='Tekrar tıkla';
-}
-}
-function reflexHit(p){
-if(rState!='go')return;
-let ms=Date.now()-rStart;
-document.getElementById('reflexR').textContent=p+'. Oyuncu kazandı! '+ms+'ms';
-rState='idle';
-let b=document.getElementById('reflexBox');
-b.className='reflex w';
-b.textContent='Tekrar tıkla';
-}
-// HIZLI BASMA 10 SN
-let tap1=0;
-let tap2v=0;
-let tapOn=false;
-function startTap(){
-tap1=0;tap2v=0;tapOn=true;
-document.getElementById('t1').textContent='0';
-document.getElementById('t2').textContent='0';
-let t=10;
-document.getElementById('tapTimer').textContent=t;
-let iv=setInterval(()=>{
-t--;
-document.getElementById('tapTimer').textContent=t>0?t:'BİTTİ!';
-if(t<=0){
-clearInterval(iv);
-tapOn=false;
-if(tap1==tap2v)document.getElementById('tapR').textContent='Berabere';
-else if(tap1>tap2v)document.getElementById('tapR').textContent='🔵 Kazandı';
-else document.getElementById('tapR').textContent='🔴 Kazandı';
-}
-},1000);
-}
-function tap(p){
-if(!tapOn)return;
-if(p==1){tap1++;document.getElementById('t1').textContent=tap1}
-else{tap2v++;document.getElementById('t2').textContent=tap2v}
-}
-// EN ÇOK BASMA 30 SN
-let tap2_1=0;
-let tap2_2=0;
-let tap2On=false;
-function startTap2(){
-tap2_1=0;tap2_2=0;tap2On=true;
-document.getElementById('t2_1').textContent='0';
-document.getElementById('t2_2').textContent='0';
-let t=30;
-document.getElementById('tap2Timer').textContent=t+' saniye kaldı...';
-let iv=setInterval(()=>{
-t--;
-document.getElementById('tap2Timer').textContent=t>0?t+' saniye kaldı...':'BİTTİ!';
-if(t<=0){
-clearInterval(iv);
-tap2On=false;
-if(tap2_1==tap2_2)document.getElementById('tap2R').textContent='Berabere! İkiniz de yavaşsınız 😂';
-else if(tap2_1>tap2_2)document.getElementById('tap2R').textContent='🔵 KAZANDI! '+tap2_1+' basma!';
-else document.getElementById('tap2R').textContent='🔴 KAZANDI! '+tap2_2+' basma!';
-}
-},1000);
-}
-function tap2(p){
-if(!tap2On)return;
-if(p==1){tap2_1++;document.getElementById('t2_1').textContent=tap2_1}
-else{tap2_2++;document.getElementById('t2_2').textContent=tap2_2}
-   }
-  // SATRANÇ
-let chess=new Chess();
-let chessSel=null;
-let chessMode='2p';
-let pMap={p:'♟',r:'♜',n:'♞',b:'♝',q:'♛',k:'♚',P:'♙',R:'♖',N:'♘',B:'♗',Q:'♕',K:'♔'};
-function setChessMode(m){
-chessMode=m;
-resetChess();
-}
-function resetChess(){
-chess=new Chess();
-chessSel=null;
-renderChess();
-}
-function renderChess(){
-let el=document.getElementById('chessBoard');
-let board=chess.board();
-let html='';
-for(let r=0;r<8;r++){
-for(let c=0;c<8;c++){
-let piece=board[r][c];
-let light=(r+c)%2==0;
-let bg=light?'#f0d9b5':'#b58863';
-let sym=piece?pMap[piece.type]:'';
-if(piece&&piece.color=='w'){
-sym=pMap[piece.type.toUpperCase()]||sym;
-}
-html+='<div class="chess" style="background:'+bg+';color:'+(piece&&piece.color=='w'?'#fff':'#000')+'" onclick="chessClick('+r+','+c+')">'+sym+'</div>';
-}
-}
-el.innerHTML=html;
-if(chess.in_checkmate()){
-document.getElementById('chessInfo').textContent='ŞAH MAT! '+(chess.turn()=='w'?'Siyah Kazandı':'Beyaz Kazandı');
-}else{
-document.getElementById('chessInfo').textContent='Sıra: '+(chess.turn()=='w'?'Beyaz':'Siyah');
-}
-}
-function chessClick(r,c){
-if(chessMode=='cpu'&&chess.turn()=='b')return;
-let sq='abcdefgh'[c]+(8-r);
-let piece=chess.get(sq);
-if(chessSel){
-let from='abcdefgh'[chessSel[1]]+(8-chessSel[0]);
-let mv=chess.move({from:from,to:sq,promotion:'q'});
-if(mv){
-chessSel=null;
-renderChess();
-if(chessMode=='cpu'&&!chess.game_over()){
-setTimeout(()=>{
-let moves=chess.moves({verbose:true});
-let m=moves[Math.floor(Math.random()*moves.length)];
-chess.move(m);
-renderChess();
-},400);
-}
-return;
-}else{
-chessSel=null;
-}
-}
-if(piece&&piece.color==chess.turn()){
-chessSel=[r,c];
-}
-renderChess();
-}
-resetChess();
-// ARABA
-let carCanvas=document.getElementById('carCanvas');
-let ctx=carCanvas.getContext('2d');
-let carX=210;
-let carLeft=false;
-let carRight=false;
-let carSpeed=5;
-let carObs=[];
-let carScore=0;
-let carRun=false;
-let carJumpY=0;
-let carJumping=false;
-function startCar(){
-carScore=0;
-carObs=[];
-carX=210;
-carRun=true;
-carSpeed=5;
-document.getElementById('carScore').textContent='0';
-loopCar();
-}
-function carJump(){
-if(!carJumping){
-carJumping=true;
-let h=0;
-let iv=setInterval(()=>{
-h+=8;
-carJumpY=-Math.sin(h/30*Math.PI)*40;
-if(h>=30){
-clearInterval(iv);
-carJumping=false;
-carJumpY=0;
-}
-},20);
-}
-}
-function loopCar(){
-if(!carRun)return;
-ctx.clearRect(0,0,420,520);
-ctx.fillStyle='#222';
-ctx.fillRect(70,0,280,520);
-ctx.fillStyle='#facc15';
-for(let y=0;y<520;y+=60){
-ctx.fillRect(208,(y+carScore*3)%120,4,30);
-}
-if(carLeft)carX-=7;
-if(carRight)carX+=7;
-if(carX<98)carX=98;
-if(carX>322)carX=322;
-if(Math.random()<0.02){
-let lanes=[110,210,310];
-carObs.push({x:lanes[Math.floor(Math.random()*3)],y:-40});
-}
-carObs.forEach(o=>o.y+=carSpeed);
-carObs=carObs.filter(o=>o.y<540);
-carObs.forEach(o=>{
-ctx.fillStyle='#888';
-ctx.fillRect(o.x-22,o.y-18,44,36);
-});
-for(let o of carObs){
-if(Math.abs(o.x-carX)<38&&Math.abs(o.y-380)<45&&!carJumping){
-carRun=false;
-let best=parseInt(localStorage.getItem('carBest')||0);
-if(carScore>best){
-localStorage.setItem('carBest',carScore);
-document.getElementById('carBest').textContent=carScore;
-}
-alert(myName+' KAZA! Skor: '+carScore);
-return;
-}
-}
-carScore++;
-document.getElementById('carScore').textContent=carScore;
-if(carScore%500==0)carSpeed+=0.5;
-ctx.fillStyle='#ef4444';
-ctx.fillRect(carX-22,380+carJumpY-18,44,36);
-requestAnimationFrame(loopCar);
-}
-document.getElementById('carBest').textContent=localStorage.getItem('carBest')||0;
-// KUP PRO
-let kupC=document.getElementById('kupCanvas');
-let kctx=kupC.getContext('2d');
-let kupX=210;
-let kupLeft=false;
-let kupRight=false;
-let kupItems=[];
-let kupScore=0;
-let kupLife=3;
-let kupLvl=1;
-let kupRun=false;
-function startKup(){
-kupScore=0;
-kupLife=3;
-kupLvl=1;
-kupItems=[];
-kupRun=true;
-document.getElementById('kupScore').textContent='0';
-document.getElementById('kupLife').textContent='3';
-loopKup();
-}
-function loopKup(){
-if(!kupRun)return;
-kctx.clearRect(0,0,420,520);
-kctx.fillStyle='#1e1b4b';
-kctx.fillRect(0,0,420,520);
-if(kupLeft)kupX-=8;
-if(kupRight)kupX+=8;
-if(kupX<30)kupX=30;
-if(kupX>390)kupX=390;
-if(Math.random()<0.03){
-let types=['🏆','🥤','🏆','💣','🌵','⭐','🏆'];
-kupItems.push({x:Math.random()*380+20,y:-20,t:types[Math.floor(Math.random()*types.length)],s:3+kupLvl});
-}
-kupItems.forEach(it=>it.y+=it.s);
-kupItems=kupItems.filter(it=>it.y<540);
-kupItems.forEach(it=>{
-kctx.font='32px Arial';
-kctx.fillText(it.t,it.x,it.y);
-});
-for(let i=kupItems.length-1;i>=0;i--){
-let it=kupItems[i];
-if(Math.abs(it.x-kupX)<35&&Math.abs(it.y-460)<40){
-if(it.t=='💣'||it.t=='🌵'){
-kupLife--;
-document.getElementById('kupLife').textContent=kupLife;
-if(kupLife<=0){
-kupRun=false;
-alert('KUP PRO BİTTİ! Skor: '+kupScore);
-return;
-}
-}else{
-kupScore+=it.t=='⭐'?50:10;
-document.getElementById('kupScore').textContent=kupScore;
-if(kupScore%100==0){
-kupLvl++;
-document.getElementById('kupLvl').textContent=kupLvl;
-}
-}
-kupItems.splice(i,1);
-}
-}
-kctx.font='50px Arial';
-kctx.fillText('🧺',kupX-25,490);
-requestAnimationFrame(loopKup);
-}
-// UZAY
-let spC=document.getElementById('spaceCanvas');
-let sctx=spC.getContext('2d');
-let spX=210;
-let spLeft=false;
-let spRight=false;
-let spBullets=[];
-let spEnemies=[];
-let spScore=0;
-let spLife=3;
-let spRun=false;
-function startSpace(){
-spScore=0;
-spLife=3;
-spBullets=[];
-spEnemies=[];
-spRun=true;
-document.getElementById('spaceScore').textContent='0';
-document.getElementById('spaceLife').textContent='3';
-loopSpace();
-}
-function spaceShoot(){
-if(spRun)spBullets.push({x:spX,y:400});
-}
-function loopSpace(){
-if(!spRun)return;
-sctx.clearRect(0,0,420,520);
-sctx.fillStyle='#020617';
-sctx.fillRect(0,0,420,520);
-if(spLeft)spX-=8;
-if(spRight)spX+=8;
-if(spX<30)spX=30;
-if(spX>390)spX=390;
-if(Math.random()<0.02){
-spEnemies.push({x:Math.random()*360+30,y:-20});
-}
-spEnemies.forEach(e=>e.y+=3);
-spEnemies=spEnemies.filter(e=>e.y<540);
-spBullets.forEach(b=>b.y-=10);
-spBullets=spBullets.filter(b=>b.y>0);
-sctx.fillStyle='#facc15';
-spBullets.forEach(b=>{
-sctx.fillRect(b.x-2,b.y,4,12);
-});
-spEnemies.forEach(e=>{
-sctx.font='36px Arial';
-sctx.fillText('👾',e.x-18,e.y);
-});
-for(let i=spEnemies.length-1;i>=0;i--){
-let e=spEnemies[i];
-for(let j=spBullets.length-1;j>=0;j--){
-let b=spBullets[j];
-if(Math.abs(b.x-e.x)<25&&Math.abs(b.y-e.y)<25){
-spEnemies.splice(i,1);
-spBullets.splice(j,1);
-spScore+=20;
-document.getElementById('spaceScore').textContent=spScore;
-break;
-}
-}
-if(spEnemies[i]&&Math.abs(spEnemies[i].x-spX)<35&&Math.abs(spEnemies[i].y-420)<40){
-spEnemies.splice(i,1);
-spLife--;
-document.getElementById('spaceLife').textContent=spLife;
-if(spLife<=0){
-spRun=false;
-alert('UÇAK DÜŞTÜ! Skor: '+spScore);
-return;
-}
-}
-}
-sctx.font='48px Arial';
-sctx.fillText('✈️',spX-24,450);
-requestAnimationFrame(loopSpace);
-}
-// SUBWAY
-let subC=document.getElementById('subCanvas');
-let subCtx=subC.getContext('2d');
-let subLane=1;
-let subY=400;
-let subJumpV=0;
-let subCoins=[];
-let subTrains=[];
-let subScore=0;
-let subDist=0;
-let subRun=false;
-function startSub(){
-subLane=1;
-subY=400;
-subCoins=[];
-subTrains=[];
-subScore=0;
-subDist=0;
-subRun=true;
-loopSub();
-}
-function subMove(d){
-subLane=Math.max(0,Math.min(2,subLane+d));
-}
-function subJump(){
-if(subY==400)subJumpV=-16;
-}
-function loopSub(){
-if(!subRun)return;
-subCtx.clearRect(0,0,420,520);
-subCtx.fillStyle='#1a1a1a';
-subCtx.fillRect(0,0,420,520);
-subCtx.fillStyle='#333';
-[70,210,350].forEach(x=>{
-subCtx.fillRect(x-40,0,80,520);
-});
-if(Math.random()<0.02){
-subCoins.push({lane:Math.floor(Math.random()*3),y:-20});
-}
-if(Math.random()<0.015){
-subTrains.push({lane:Math.floor(Math.random()*3),y:-60});
-}
-subCoins.forEach(c=>c.y+=6);
-subTrains.forEach(t=>t.y+=7);
-subCoins=subCoins.filter(c=>c.y<540);
-subTrains=subTrains.filter(t=>t.y<560);
-subCtx.font='28px Arial';
-subCoins.forEach(c=>{
-let x=[110,210,310][c.lane];
-subCtx.fillText('🪙',x-14,c.y);
-});
-subTrains.forEach(t=>{
-let x=[110,210,310][t.lane];
-subCtx.fillStyle='#facc15';
-subCtx.fillRect(x-35,t.y,70,80);
-});
-subY+=subJumpV;
-if(subY<400)subJumpV+=1;
-else{subY=400;subJumpV=0}
-let px=[110,210,310][subLane];
-subCtx.font='44px Arial';
-subCtx.fillText('🏃',px-22,subY+20);
-for(let i=subCoins.length-1;i>=0;i--){
-let c=subCoins[i];
-let x=[110,210,310][c.lane];
-if(Math.abs(x-px)<30&&Math.abs(c.y-subY)<30){
-subCoins.splice(i,1);
-subScore+=10;
-document.getElementById('subScore').textContent=subScore;
-}
-}
-for(let t of subTrains){
-let x=[110,210,310][t.lane];
-if(Math.abs(x-px)<40&&Math.abs(t.y-subY)<50&&subY>=400){
-subRun=false;
-alert('TREN ÇARPTI! Altın: '+subScore);
-return;
-}
-}
-subDist++;
-document.getElementById('subDist').textContent=Math.floor(subDist/10);
-requestAnimationFrame(loopSub);
-}
-// YILAN
-let snakeDir='right';
-let snakeBody=[];
-let snakeFood={x:100,y:100};
-let snakeIv;
-function startSnake(){
-let c=document.getElementById('snakeC');
-let ctx2=c.getContext('2d');
-snakeBody=[{x:150,y:150},{x:130,y:150},{x:110,y:150}];
-snakeDir='right';
-clearInterval(snakeIv);
-snakeIv=setInterval(()=>{
-let head={...snakeBody[0]};
-if(snakeDir=='right')head.x+=20;
-if(snakeDir=='left')head.x-=20;
-if(snakeDir=='up')head.y-=20;
-if(snakeDir=='down')head.y+=20;
-if(head.x<0||head.x>=300||head.y<0||head.y>=300){
-clearInterval(snakeIv);
-alert('Yılan Öldü!');
-return;
-}
-snakeBody.unshift(head);
-if(head.x==snakeFood.x&&head.y==snakeFood.y){
-snakeFood={x:Math.floor(Math.random()*15)*20,y:Math.floor(Math.random()*15)*20};
-}else{
-snakeBody.pop();
-}
-ctx2.clearRect(0,0,300,300);
-ctx2.fillStyle='#111';
-ctx2.fillRect(0,0,300,300);
-ctx2.fillStyle='#ef4444';
-ctx2.fillRect(snakeFood.x,snakeFood.y,18,18);
-ctx2.fillStyle='#22c55e';
-snakeBody.forEach(s=>{
-ctx2.fillRect(s.x,s.y,18,18);
-});
-},150);
-}
-</script>
-</body>
-</html>
+
+  * {
+    box-sizing: border-box;
+    font-family: 'Rubik', sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+  }
+
+  body {
+    margin: 0;
+    background: radial-gradient(circle at top center, #1a233a 0%, var(--bg-dark) 75%);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Arka Plan Hareketli Izgara */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image: 
+      linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  /* Giriş Ekranı */
+  #loginModal {
+    position: fixed;
+    inset: 0;
+    background: rgba(11, 14, 23, 0.96);
+    backdrop-filter: blur(12px);
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .login-box {
+    background: linear-gradient(145deg, #1e273d, #131826);
+    border: 2px solid rgba(0, 240, 255, 0.3);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.8), 0 0 30px rgba(0, 240, 255, 0.15);
+    border-radius: 28px;
+    padding: 36px 28px;
+    width: 100%;
+    max-width: 420px;
+    text-align: center;
+    animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  @keyframes popIn {
+    0% { transform: scale(0.8); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .logo-badge {
+    display: inline-block;
+    background: linear-gradient(90deg, var(--gold), #ff8800);
+    color: #000;
+    font-weight: 900;
+    font-size: 12px;
+    padding: 4px 12px;
+    border-radius: 99px;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+    box-shadow: 0 4px 12px rgba(255, 204, 0, 0.4);
+  }
+
+  .login-box h1 {
+    margin: 0 0 8px;
+    font-size: 32px;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+    background: linear-gradient(to bottom, #fff, #b8c7e0);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .input-3d {
+    width: 100%;
+    background: #0d111c;
+    border: 2px solid #2a3654;
+    border-radius: 16px;
+    padding: 16px;
+    color: #fff;
+    font-size: 18px;
+    font-weight: 700;
+    text-align: center;
+    outline: none;
+    margin: 18px 0;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .input-3d:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 20px rgba(0, 240, 255, 0.25);
+  }
+
+  /* 3D Arcade Butonlar */
+  .btn-3d {
+    border: none;
+    border-radius: 16px;
+    padding: 15px 24px;
+    font-size: 17px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.08s, box-shadow 0.08s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    text-transform: uppercase;
+  }
+  .btn-3d:active {
+    transform: translateY(4px);
+  }
+  .btn-cyan {
+    background: linear-gradient(180deg, #33f3ff 0%, var(--primary) 100%);
+    color: #05131a;
+    box-shadow: 0 5px 0 var(--primary-shadow), 0 10px 20px rgba(0, 240, 255, 0.3);
+  }
+  .btn-cyan:active { box-shadow: 0 1px 0 var(--primary-shadow); }
+
+  .btn-red {
+    background: linear-gradient(180deg, #ff5c8d 0%, var(--accent) 100%);
+    color: #fff;
+    box-shadow: 0 5px 0 var(--accent-shadow), 0 10px 20px rgba(255, 42, 109, 0.3);
+  }
+  .btn-red:active { box-shadow: 0 1px 0 var(--accent-shadow); }
+
+  .btn-gold {
+    background: linear-gradient(180deg, #ffe066 0%, var(--gold) 100%);
+    color: #241900;
+    box-shadow: 0 5px 0 var(--gold-shadow), 0 10px 20px rgba(255, 204, 0, 0.3);
+  }
+  .btn-gold:active { box-shadow: 0 1px 0 var(--gold-shadow); }
+
+  .btn-green {
+    background: linear-gradient(180deg, #4dff9f 0%, var(--green) 100%);
+    color: #002613;
+    box-shadow: 0 5px 0 var(--green-shadow), 0 10px 20px rgba(0, 230, 118, 0.3);
+  }
+  .btn-green:active { box-shadow: 0 1px 0 var(--green-shadow); }
+
+  .btn-dark {
+    background: #232d45;
+    color: #fff;
+    box-shadow: 0 4px 0 #121826;
+  }
+  .btn-dark:active { box-shadow: 0 1px 0 #121826; }
+
+  /* Üst Bar (Header) */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(15, 20, 34, 0.85);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 22px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+  .brand span { color: var(--primary); }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .pill-badge {
+    background: #1e273d;
+    border: 1px solid rgba(255,255,255,0.1);
+    padding: 8px 14px;
+    border-radius: 99px;
+    font-weight: 700;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+
+  /* Ana Konteyner */
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  /* Kategori Filtreleri */
+  .tabs {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+  }
+  .tab {
+    background: #182033;
+    border: 2px solid #26314d;
+    color: var(--muted);
+    padding: 10px 18px;
+    border-radius: 14px;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+  .tab.active {
+    background: rgba(0, 240, 255, 0.15);
+    border-color: var(--primary);
+    color: #fff;
+    box-shadow: 0 0 15px rgba(0, 240, 255, 0.2);
+  }
+
+  /* Oyun Kartları Grid */
+  .game-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+    gap: 16px;
+  }
+
+  @media (min-width: 768px) {
+    .game-grid {
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 20px;
+    }
+  }
+
+  .game-card {
+    background: linear-gradient(160deg, #212b42 0%, #151c2c 100%);
+    border: 2px solid #2b3754;
+    border-radius: 22px;
+    padding: 20px 14px;
+    text-align: center;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.15s, border-color 0.2s, box-shadow 0.2s;
+    box-shadow: 0 8px 0 #0d121d;
+  }
+
+  .game-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--card-color, var(--primary));
+    box-shadow: 0 12px 0 #0d121d, 0 15px 30px rgba(0,0,0,0.4);
+  }
+  .game-card:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 #0d121d;
+  }
+
+  .card-tag {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    font-size: 10px;
+    font-weight: 900;
+    padding: 3px 8px;
+    border-radius: 8px;
+    background: rgba(0,0,0,0.4);
+    color: var(--card-color, var(--primary));
+    border: 1px solid currentColor;
+  }
+
+  .card-icon {
+    width: 68px;
+    height: 68px;
+    margin: 6px auto 14px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    background: rgba(255,255,255,0.05);
+    box-shadow: inset 0 2px 10px rgba(255,255,255,0.1);
+  }
+
+  .game-card h3 {
+    margin: 0 0 4px;
+    font-size: 17px;
+    font-weight: 900;
+  }
+  .game-card p {
+    margin: 0;
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  /* Oyun Ekranı Yapısı */
+  .view { display: none; }
+  .view.active { display: block; animation: fadeIn 0.25s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .game-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    gap: 12px;
+  }
+
+  .btn-back {
+    background: #1e273d;
+    border: 2px solid #2f3d5e;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-back:active { transform: scale(0.96); }
+
+  .arena-panel {
+    background: var(--bg-panel);
+    border: 2px solid #26314d;
+    border-radius: 24px;
+    padding: 20px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+    max-width: 760px;
+    margin: 0 auto;
+  }
+
+  .hud-bar {
+    display: flex;
+    justify-content: space-around;
+    background: #0d121d;
+    padding: 12px;
+    border-radius: 16px;
+    margin-bottom: 16px;
+    border: 1px solid #222c45;
+  }
+  .hud-item { text-align: center; }
+  .hud-label { font-size: 11px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+  .hud-val { font-size: 22px; font-weight: 900; color: var(--primary); }
+
+  canvas {
+    display: block;
+    margin: 0 auto;
+    border-radius: 18px;
+    background: #090c14;
+    border: 3px solid #2a3654;
+    max-width: 100%;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+  }
+
+  .ctrl-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 14px;
+  }
+
+  /* Özel Oyun Stilleri */
+  /* 1. XOX */
+  .xox-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    max-width: 360px;
+    margin: 16px auto;
+  }
+  .xox-cell {
+    aspect-ratio: 1;
+    background: #0e1320;
+    border: 2px solid #273352;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 52px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #070a12;
+    transition: transform 0.1s;
+  }
+  .xox-cell:active { transform: translateY(3px); }
+  .xox-cell.X { color: var(--primary); text-shadow: 0 0 20px rgba(0,240,255,0.6); }
+  .xox-cell.O { color: var(--accent); text-shadow: 0 0 20px rgba(255,42,109,0.6); }
+
+  /* 2. Hızlı Basma (Akıllı Tahta Split) */
+  .tap-arena {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .tap-pad {
+    height: 240px;
+    border-radius: 22px;
+    border: none;
+    color: #fff;
+    font-size: 26px;
+    font-weight: 900;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform 0.05s;
+  }
+  .tap-pad:active { transform: scale(0.95); }
+  .tap-p1 {
+    background: linear-gradient(180deg, #00c6ff, #0072ff);
+    box-shadow: 0 8px 0 #004499;
+  }
+  .tap-p2 {
+    background: linear-gradient(180deg, #ff416c, #ff4b2b);
+    box-shadow: 0 8px 0 #991b00;
+  }
+  .tap-count { font-size: 56px; line-height: 1; }
+
+  /* 3. Refleks */
+  .reflex-zone {
+    height: 220px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    font-weight: 900;
+    text-align: center;
+    padding: 20px;
+    cursor: pointer;
+    margin-bottom: 16px;
+    transition: background 0.15s;
+  }
+  .ref-wait { background: #991b1b; border: 3px solid #ef4444; }
+  .ref-go { background: #15803d; border: 3px solid #22c55e; box-shadow: 0 0 40px rgba(34, 197, 94, 0.5); }
+  .ref-idle { background: #1e293b; border: 3px dashed #475569; }
+
+  /* 4. Satranç */
+  .chess-board {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    max-width: 440px;
+    margin: 12px auto;
+    border: 4px solid #2e3b5c;
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .c-sq {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(24px, 5vw, 36px);
+    cursor: pointer;
+    position: relative;
+  }
+  .c-sq.light { background: #cbd5e1; }
+  .c-sq.dark { background: #475569; }
+  .c-sq.sel { background: #fde047 !important; }
+  .c-sq.hint::after {
+    content: "";
+    width: 14px;
+    height: 14px;
+    background: rgba(0, 240, 255, 0.7);
+    border-radius: 50%;
+  }
+
+  /* 5. Hafıza Kartları */
+  .mem-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    max-width: 400px;
+    margin: 16px auto;
+  }
+  .mem-card {
+    aspect-ratio: 1;
+    background: linear-gradient(145deg, #25314d, #182033);
+    border: 2px solid #36476e;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 34px;
+    cursor: pointer;
+    transition: transform 0.2s, background 0.2s;
+  }
+  .mem-card.open {
+    background: #0f172a;
+    border-color: var(--primary);
+    transform: rotateY(180deg);
+  }
+  .mem-card.matched {
+    background: rgba(0, 230, 118, 0.15);
+    border-color: var(--green);
+  }
+
+  /* 6. Çarkıfelek & Kura */
+  .wheel-wrap {
+    position: relative;
+    width: 300px;
+    height: 300px;
+    margin: 16px auto;
+  }
+  .wheel-pointer {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0; height: 0;
+    border-left: 16px solid transparent;
+    border-right: 16px solid transparent;
+    border-top: 28px solid var(--gold);
+    filter: drop-shadow(0 4px 6px rgba(0,0,0,0.6));
+    z-index: 5;
+  }
+
+  .result-banner {
+    background: linear-gradient(90deg, rgba(0,240,255,0.15), rgba(168,85,247,0.15));
+    border: 2px solid var(--primary);
+    border-radius: 16px;
+    padding: 14px;
+    text-align: center;
+    font-size: 20px;
+    font-weight: 900;
+    margin-top: 14px;
+    min-height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Piyano */
+  .piano-keys {
+    display: flex;
+    gap: 6px;
+    height: 180px;
+    margin-top: 16px;
+  }
+  .p-key {
+    flex: 1;
+    background: linear-gradient(180deg, #fff 0%, #e2e8f0 100%);
+    color: #0f172a;
+    border-radius: 0 0 14px 14px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 14px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #94a3b8;
+  }
+  .p-key:active {
+    transform: translateY(4px);
+    background: var(--primary);
+    box-shadow: 0 2px 0 #0284c7;
+  }
+
+  /* Hesap Makinesi */
+  .calc-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .calc-disp {
+    width: 100%;
+    background: #090c14;
+    border: 2px solid #2a3654;
+    border-radius: 16px;
+    padding: 18px;
+    font-size: 32px;
+    font-weight: 900;
+    text-align: right;
+    color: var(--primary);
+  }
+</style>
+</head>
+<body>
+
+<!-- İSİM GİRİŞ EKRANI -->
+<div id="loginModal">
+  <div class="login-box">
+    <div class="logo-badge">TENEFFÜS SÜRÜMÜ v2.0</div>
+    <h1>ARENA PRO</h1>
+    <p style="color:var(--muted);margin:0">Akıllı Tahta & Mobil Oyun Konsolu</p>
+    <input id="playerInput" class="input-3d" placeholder="Oyuncu adını gir..." maxlength="16" onkeydown="if(event.key==='Enter')savePlayer()">
+    <button class="btn-3d btn-cyan" onclick="savePlayer()">OYUNA GİR 🚀</button>
+  </div>
+</div>
+
+<!-- ÜST MENÜ -->
+<header>
+  <div class="brand" onclick="showMenu()">⚡ TENEFFÜS <span>ARENA</span></div>
+  <div class="header-right">
+    <div class="pill-badge" onclick="toggleSound()" id="soundBtn">🔊 Ses Açık</div>
+    <div class="pill-badge" onclick="changeName()">👤 <span id="topPlayerName">Oyuncu</span></div>
+  </div>
+</header>
+
+<!-- ANA MENÜ -->
+<div id="menuView" class="view active container">
+  <div class="tabs">
+    <div class="tab active" onclick="filterGames('all', this)">🔥 Tümü (14)</div>
+    <div class="tab" onclick="filterGames('2p', this)">⚔️ 2 Kişilik Kapışma</div>
+    <div class="tab" onclick="filterGames('arcade', this)">🕹️ Arcade & Refleks</div>
+    <div class="tab" onclick="filterGames('class', this)">🏫 Sınıf & Araçlar</div>
+  </div>
+  <div class="game-grid" id="gameGrid"></div>
+</div>
+
+<!-- OYUN ALANI (DİNAMİK) -->
+<div id="gameView" class="view container">
+  <div class="game-header">
+    <button class="btn-back" onclick="showMenu()">◀ Lobiye Dön</button>
+    <h2 id="activeGameTitle" style="margin:0;font-size:22px;font-weight:900">Oyun</h2>
+    <div style="width:90px"></div>
+  </div>
+  <div class="arena-panel" id="arenaBody"></div>
+</div>
+
+<script>
+// ==================== SES MOTORU (WEB AUDIO API) ====================
+let soundEnabled = true;
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+function playTone(freq, type = 'sine', duration = 0.12, vol = 0.15) {
+  if (!soundEnabled) return;
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+  gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime + duration);
+}
+
+const SFX = {
+  click: () => playTone(520, 'triangle', 0.08, 0.12),
+  score: () => { playTone(587, 'sine', 0.1, 0.15); setTimeout(() => playTone(880, 'sine', 0.18, 0.15), 80); },
+  hit: () => playTone(140, 'sawtooth', 0.25, 0.2),
+  laser: () => playTone(900, 'square', 0.09, 0.08),
+  win: () => { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 'triangle', 0.2, 0.18), i * 100)); }
+};
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  document.getElementById('soundBtn').textContent = soundEnabled ? '🔊 Ses Açık' : '🔇 Sessiz';
+  if (soundEnabled) SFX.click();
+}
+
+// ==================== OYUNCU YÖNETİMİ ====================
+let playerName = localStorage.getItem('arena_player') || '';
+function updatePlayerUI() {
+  document.getElementById('topPlayerName').textContent = playerName || 'Misafir';
+}
+function savePlayer() {
+  const val = document.getElementById('playerInput').value.trim();
+  if (!val) return;
+  playerName = val;
+  localStorage.setItem('arena_player', val);
+  document.getElementById('loginModal').style.display = 'none';
+  updatePlayerUI();
+  SFX.score();
+}
+function changeName() {
+  SFX.click();
+  document.getElementById('playerInput').value = playerName;
+  document.getElementById('loginModal').style.display = 'flex';
+}
+if (playerName) {
+  document.getElementById('loginModal').style.display = 'none';
+  updatePlayerUI();
+}
+
+// ==================== OYUN KATALOĞU ====================
+const GAMES = [
+  { id: 'tap', cat: '2p', title: 'Parmak Savaşı', desc: '10 Sn Hızlı Basma Düellosu', icon: '⚡', color: '#00f0ff', tag: '2 KİŞİ' },
+  { id: 'xox', cat: '2p', title: 'Neon XOX', desc: 'Klasik 3x3 Strateji Kapışması', icon: '❌', color: '#ff2a6d', tag: '2 KİŞİ' },
+  { id: 'reflex', cat: '2p', title: 'Refleks Düello', desc: 'Yeşil Yandığında İlk Basan Alır', icon: '🎯', color: '#00e676', tag: '2 KİŞİ' },
+  { id: 'chess', cat: '2p', title: 'Satranç Arena', desc: '1v1 veya Yapay Zekaya Karşı', icon: '♟️', color: '#ffcc00', tag: 'STRATEJİ' },
+  { id: 'neoncar', cat: 'arcade', title: 'Turbo Şerit', desc: 'Gece Otoyolunda Makas At', icon: '🏎️', color: '#ff2a6d', tag: 'ARCADE' },
+  { id: 'space', cat: 'arcade', title: 'Galaksi Avcısı', desc: 'Uzay Filosunu Yok Et', icon: '🚀', color: '#00f0ff', tag: 'AKSİYON' },
+  { id: 'snake', cat: 'arcade', title: 'Cyber Yılan', desc: 'Neon Yemleri Topla Büyü', icon: '🐍', color: '#00e676', tag: 'KLASİK' },
+  { id: 'memory', cat: 'arcade', title: 'Hafıza Matrisi', desc: 'Kartları En Az Hamlede Eşle', icon: '🧠', color: '#a855f7', tag: 'ZEKA' },
+  { id: 'wheel', cat: 'class', title: 'Karar Çarkı', desc: 'Seçenekleri Yaz Çarkı Çevir', icon: '🎡', color: '#ffcc00', tag: 'SINIF' 
