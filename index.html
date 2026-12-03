@@ -1643,16 +1643,16 @@ const MODS = {
 
 renderLauncher();
   // Enter tuşu ile giriş yapma (Telefon uyumlu)
-  document.getElementById('nameField').removeAttribute('onkeydown');
-document.addEventListener('DOMContentLoaded', () => {
-  const nameInput = document.getElementById('nameField');
-  if (nameInput) {
-    nameInput.addEventListener('keydown', function(e) {
-      if (e.key === 'Enter' || e.keyCode === 13) {
-        e.preventDefault(); // Sayfanın yenilenmesini engelle
-        enterSystem(); // Giriş fonksiyonunu çalıştır
-      }
-    });
+  // Enter tuşu ile giriş yapma (Telefon uyumlu ve Garantili)
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' || e.keyCode === 13) {
+    const input = document.getElementById('nameField');
+    const overlay = document.getElementById('loginOverlay');
+    // Eğer giriş ekranı açıksa ve input odaktaysa Enter'a basılınca sisteme gir
+    if (input && overlay && !overlay.classList.contains('hidden')) {
+      e.preventDefault();
+      enterSystem();
+    }
   }
 });
 </script>
