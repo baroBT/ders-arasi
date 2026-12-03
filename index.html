@@ -1642,6 +1642,19 @@ const MODS = {
 };
 
 renderLauncher();
+  // Enter tuşu ile giriş yapma (Telefon uyumlu)
+  document.getElementById('nameField').removeAttribute('onkeydown');
+document.addEventListener('DOMContentLoaded', () => {
+  const nameInput = document.getElementById('nameField');
+  if (nameInput) {
+    nameInput.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' || e.keyCode === 13) {
+        e.preventDefault(); // Sayfanın yenilenmesini engelle
+        enterSystem(); // Giriş fonksiyonunu çalıştır
+      }
+    });
+  }
+});
 </script>
 </body>
 </html>
