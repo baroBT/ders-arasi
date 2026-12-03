@@ -1643,15 +1643,35 @@ const MODS = {
 
 renderLauncher();
   // Enter tuşu ile giriş yapma (Telefon uyumlu)
-  // Enter tuşu ile giriş yapma (Telefon uyumlu ve Garantili)
-document.addEventListener('keydown', function(e) {
+// ENTER İLE GİRİŞ VE EKRANI KAPATMA (KESİN ÇÖZÜM)
+window.addEventListener('keydown', function(e) {
   if (e.key === 'Enter' || e.keyCode === 13) {
-    const input = document.getElementById('nameField');
     const overlay = document.getElementById('loginOverlay');
-    // Eğer giriş ekranı açıksa ve input odaktaysa Enter'a basılınca sisteme gir
-    if (input && overlay && !overlay.classList.contains('hidden')) {
-      e.preventDefault();
-      enterSystem();
+    // Sadece giriş ekranı açıkken çalışsın
+    if (overlay && !overlay.classList.contains('hidden')) {
+      e.preventDefault(); // Sayfanın yenilenmesini engelle
+      
+      // Giriş işlemini manuel yapalım
+      const input = document.getElementById('nameField');
+      const err = document.getElementById('loginErr');
+      const val = input ? input.value.trim() : '';
+      
+      if (!val) {
+        if (err) err.textContent = 'Lütfen önce bir isim yaz!';
+        return;
+      }
+      
+      // İsmi kaydet ve ekranı direkt gizle
+      localStorage.setItem('tos_user', val);
+      const userLabel = document.getElementById('userLabel');
+      if (userLabel) userLabel.textContent = val;
+      
+      // Ekranı gizle (Hem class hem stil ile)
+      overlay.classList.add('hidden');
+      overlay.style.setProperty('display', 'none', 'important');
+      
+      // Ses efekti
+      if (typeof Sound !== 'undefined') Sound.play('win');
     }
   }
 });
