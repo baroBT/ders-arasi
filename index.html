@@ -1,0 +1,2282 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Baro-Type — Türkçe Kelime Hız Testi</title>
+<style>
+:root{
+  --bg:#0b0f12;
+  --bg2:#11171c;
+  --panel:#151d23;
+  --panel2:#1b242b;
+  --line:#243038;
+  --txt:#e8eef2;
+  --dim:#7d8b95;
+  --dim2:#55636d;
+  --acc:#7ee787;
+  --acc-dim:#3d6b45;
+  --bad:#ff5c5c;
+  --bad-dim:#5c2222;
+  --warn:#ffd166;
+  --extra:#ff9f43;
+  --radius:10px;
+  --mono:ui-monospace,"Cascadia Code","JetBrains Mono",Consolas,"Courier New",monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:radial-gradient(1200px 700px at 50% -10%,#12212b 0%,var(--bg) 55%) no-repeat,var(--bg);
+  color:var(--txt);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  font-size:16px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  padding:0 0 40px;
+  min-height:100%;
+}
+button{font-family:inherit;color:inherit;background:none;border:none;cursor:pointer;font-size:inherit}
+::selection{background:var(--acc-dim);color:#fff}
+
+.app{max-width:1180px;margin:0 auto;padding:0 22px}
+
+/* ---------- topbar ---------- */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 0 10px;flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:2px;font-weight:800;letter-spacing:-.5px;font-size:22px}
+.brand .dot{width:9px;height:9px;border-radius:50%;background:var(--acc);margin:0 6px 4px;box-shadow:0 0 12px var(--acc)}
+.brand span{color:var(--acc)}
+.brand small{color:var(--dim2);font-size:11px;font-weight:500;letter-spacing:1px;text-transform:uppercase;margin-left:10px}
+.topnav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.topnav button{
+  display:flex;align-items:center;gap:7px;padding:8px 13px;border-radius:8px;
+  color:var(--dim);font-size:13.5px;font-weight:600;transition:.15s;
+}
+.topnav button:hover{color:var(--txt);background:var(--panel)}
+.topnav button.on{color:var(--acc);background:var(--panel2)}
+.ico{width:15px;height:15px;display:inline-block;line-height:1}
+
+/* ---------- config bar ---------- */
+.configbar{
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+  background:var(--bg2);border:1px solid var(--line);border-radius:var(--radius);
+  padding:7px 9px;margin:14px 0 0;
+  font-size:13px;
+}
+.seg{display:flex;gap:2px;background:none}
+.seg button{
+  padding:6px 11px;border-radius:7px;color:var(--dim2);font-weight:600;transition:.12s;white-space:nowrap;
+}
+.seg button:hover{color:var(--txt)}
+.seg button.on{color:var(--acc);background:#1d2a20}
+.sep{width:1px;height:18px;background:var(--line);margin:0 3px}
+.cfg-label{color:var(--dim2);font-size:11.5px;text-transform:uppercase;letter-spacing:.8px;padding:0 4px 0 8px;font-weight:700}
+.spacer{flex:1}
+
+/* ---------- test view ---------- */
+.testbar{
+  display:flex;align-items:flex-end;gap:26px;margin:26px 0 4px;min-height:46px;
+  opacity:.95;
+}
+.tstat{display:flex;flex-direction:column;gap:1px;transition:.2s}
+.tstat .v{font-family:var(--mono);font-size:26px;font-weight:700;line-height:1;color:var(--acc);letter-spacing:-.5px}
+.tstat .l{font-size:10.5px;text-transform:uppercase;letter-spacing:1px;color:var(--dim2);font-weight:700}
+.tstat.dim .v{color:var(--dim)}
+
+.typing-area{position:relative;margin-top:14px;padding:6px 0}
+.words-wrap{
+  position:relative;overflow:hidden;
+  height:calc(3.1 * 3.1rem);
+  font-family:var(--mono);
+  font-size:1.78rem;
+  line-height:3.1rem;
+  letter-spacing:.2px;
+  cursor:text;
+  user-select:none;
+}
+#words{display:flex;flex-wrap:wrap;position:relative;transition:transform .16s ease-out;padding-bottom:6px}
+.word{display:flex;margin-right:.62em;white-space:pre}
+.ch{position:relative;color:var(--dim2);transition:color .05s}
+.ch.ok{color:var(--txt)}
+.ch.bad{color:var(--bad);background:rgba(255,92,92,.13);border-radius:3px}
+.ch.bad.space{background:rgba(255,92,92,.25)}
+.ch.extra{color:var(--extra);opacity:.75}
+.ch.missed{color:var(--bad);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;opacity:.75}
+.ch.active{}
+.caretpos{display:inline-block;width:0;height:1.05em;vertical-align:-.16em}
+
+#caret{
+  position:absolute;top:0;left:0;width:2px;border-radius:2px;background:var(--acc);
+  box-shadow:0 0 8px rgba(126,231,135,.75);
+  transition:left .06s linear,top .06s linear,height .1s linear,opacity .2s;
+  pointer-events:none;z-index:5;
+}
+#caret.blink{animation:blink 1s steps(1) infinite}
+#caret.typing{animation:none;opacity:1}
+@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+#caret.st-bar{width:.55em;opacity:.55;box-shadow:none;border-radius:2px}
+#caret.st-block{width:.58em;opacity:.32;box-shadow:none;border-radius:2px}
+#caret.st-underline{width:.58em;height:3px!important;top:auto;opacity:.9;border-radius:1px}
+
+.focus-hint{
+  display:block;margin-top:10px;text-align:left;
+  font-family:system-ui;font-size:12.5px;color:var(--dim2);letter-spacing:.3px;
+  pointer-events:none;transition:opacity .25s;
+}
+.focus-hint::before{content:"› ";color:var(--acc-dim)}
+.focus-hint.hide{opacity:0}
+.test-actions{display:flex;gap:8px;align-items:center;margin-top:18px}
+.btn{
+  display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:8px;
+  background:var(--panel);border:1px solid var(--line);color:var(--dim);font-size:13.5px;font-weight:600;
+  transition:.15s;
+}
+.btn:hover{color:var(--txt);border-color:#33424d}
+.btn.acc{color:#08120a;background:var(--acc);border-color:var(--acc)}
+.btn.acc:hover{background:#93f09b;color:#08120a}
+.btn.ghost{background:none}
+.btn.sm{padding:6px 11px;font-size:12.5px}
+.kbd-hint{margin-left:auto;color:var(--dim2);font-size:12px}
+kbd{
+  font-family:var(--mono);font-size:11px;background:var(--panel2);border:1px solid var(--line);
+  border-bottom-width:2px;border-radius:5px;padding:1px 6px;color:var(--dim);margin:0 2px;
+}
+
+/* ---------- result ---------- */
+#view-result{padding-top:8px;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.bigstats{display:flex;gap:44px;flex-wrap:wrap;margin:24px 0 8px;align-items:flex-end}
+.bigstat{display:flex;flex-direction:column}
+.bigstat .l{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:var(--dim2);font-weight:700;margin-bottom:4px}
+.bigstat .v{font-family:var(--mono);font-size:60px;font-weight:800;line-height:.95;color:var(--acc);letter-spacing:-3px}
+.bigstat .v small{font-size:24px;letter-spacing:0;color:var(--dim);font-weight:600}
+.bigstat:nth-child(2) .v{color:#79c0ff}
+.bigstat:nth-child(3) .v{color:#ffd166}
+.bigstat:nth-child(4) .v{color:#d2a8ff}
+.bigstat.sm .v{font-size:36px;letter-spacing:-1.5px}
+
+.card{
+  background:var(--bg2);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;
+}
+.card h3{
+  font-size:11px;text-transform:uppercase;letter-spacing:1.4px;color:var(--dim2);
+  font-weight:800;margin-bottom:14px;display:flex;align-items:center;gap:8px;
+}
+.card h3::after{content:"";flex:1;height:1px;background:var(--line)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.grid-1{display:grid;grid-template-columns:1fr;gap:16px;margin-top:16px}
+
+.kv{display:flex;justify-content:space-between;align-items:baseline;padding:7.5px 0;border-bottom:1px solid rgba(36,48,56,.55);font-size:13.5px}
+.kv:last-child{border-bottom:none}
+.kv .k{color:var(--dim)}
+.kv .v{font-family:var(--mono);font-weight:700;color:var(--txt);font-size:14px}
+.kv .v.good{color:var(--acc)}
+.kv .v.bad{color:var(--bad)}
+.kv .v.warn{color:var(--warn)}
+
+#chart{width:100%;height:220px;display:block}
+
+/* keyboard */
+.kb{display:flex;flex-direction:column;gap:5px;align-items:center;user-select:none}
+.kb-row{display:flex;gap:5px}
+.key{
+  width:40px;height:40px;border-radius:6px;display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:13px;font-weight:600;
+  background:#1a2329;color:var(--dim2);border:1px solid #212b32;
+  transition:.15s;position:relative;
+}
+.key.w1-5{width:62px}
+.key.w2{width:84px}
+.key.w2-2{width:94px}
+.key.w7{width:280px}
+.key small{position:absolute;bottom:1px;right:3px;font-size:9px;opacity:.85;font-family:var(--mono)}
+.key.used{color:var(--txt)}
+.key.hot{color:#111;font-weight:800}
+.kb-legend{display:flex;align-items:center;gap:8px;justify-content:center;margin-top:14px;font-size:11.5px;color:var(--dim2)}
+.kb-legend .grad{width:110px;height:8px;border-radius:4px;background:linear-gradient(90deg,#1a2329,#2d4a35,#3f8c52,#7ee787,#ffd166,#ff9d5c,#ff5c5c)}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+.chip{
+  display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:7px;
+  background:var(--panel);border:1px solid var(--line);font-family:var(--mono);font-size:12.5px;color:var(--dim);
+}
+.chip b{color:var(--txt);font-weight:700}
+.chip .arrow{color:var(--bad);font-weight:700}
+.chip small{color:var(--dim2)}
+.empty{color:var(--dim2);font-size:13px;font-style:italic}
+
+.rowlist{display:flex;flex-direction:column;gap:8px;font-size:13px}
+.rowitem{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 10px;background:var(--panel);border-radius:7px;border:1px solid transparent}
+.rowitem .w{font-family:var(--mono);color:var(--txt);font-weight:600}
+.rowitem .meta{font-family:var(--mono);font-size:12px;color:var(--dim)}
+
+/* ---------- history ---------- */
+.hist-stats{display:flex;gap:14px;flex-wrap:wrap;margin:18px 0}
+.hstat{flex:1;min-width:140px;background:var(--bg2);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+.hstat .l{font-size:10.5px;text-transform:uppercase;letter-spacing:1px;color:var(--dim2);font-weight:700}
+.hstat .v{font-family:var(--mono);font-size:26px;font-weight:800;color:var(--acc);margin-top:2px}
+.hstat .v small{font-size:13px;color:var(--dim);font-weight:600}
+
+table.tbl{width:100%;border-collapse:collapse;font-size:13px}
+table.tbl th{
+  text-align:left;padding:9px 10px;color:var(--dim2);font-size:10.5px;text-transform:uppercase;
+  letter-spacing:1px;font-weight:800;border-bottom:1px solid var(--line);white-space:nowrap;
+}
+table.tbl td{padding:9px 10px;border-bottom:1px solid rgba(36,48,56,.5);font-family:var(--mono);color:var(--dim);white-space:nowrap}
+table.tbl td.b{color:var(--txt);font-weight:700}
+table.tbl tr:hover td{background:rgba(126,231,135,.03)}
+table.tbl td .pill{font-family:system-ui;font-size:11px;padding:2px 8px;border-radius:20px;background:var(--panel2);color:var(--dim)}
+.bad-cell{color:var(--bad)!important}
+
+/* ---------- panel (settings) ---------- */
+.panel-mask{
+  position:fixed;inset:0;background:rgba(4,7,9,.72);backdrop-filter:blur(3px);
+  display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;z-index:100;
+  overflow:auto;animation:fade .18s ease;
+}
+.panel-mask[hidden]{display:none}
+.panel{
+  width:min(680px,100%);background:var(--bg2);border:1px solid var(--line);border-radius:14px;
+  box-shadow:0 30px 80px rgba(0,0,0,.6);overflow:hidden;
+}
+.panel-head{
+  display:flex;align-items:center;justify-content:space-between;padding:16px 20px;
+  border-bottom:1px solid var(--line);
+}
+.panel-head h2{font-size:15px;font-weight:800;letter-spacing:.3px}
+.panel-head .x{font-size:20px;color:var(--dim2);padding:0 6px;line-height:1}
+.panel-head .x:hover{color:var(--txt)}
+.panel-body{padding:8px 20px 20px}
+.set-group{padding:14px 0;border-bottom:1px solid rgba(36,48,56,.6)}
+.set-group:last-child{border-bottom:none}
+.set-group > .title{font-size:11px;text-transform:uppercase;letter-spacing:1.3px;color:var(--dim2);font-weight:800;margin-bottom:12px}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:8px 0}
+.set-row .name{font-size:14px;color:var(--txt);font-weight:500}
+.set-row .desc{font-size:11.5px;color:var(--dim2);margin-top:1px}
+.set-row .ctrl{flex-shrink:0}
+
+.switch{
+  width:46px;height:26px;border-radius:20px;background:#263139;position:relative;transition:.18s;border:1px solid #2e3c46;
+}
+.switch::after{
+  content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;
+  background:var(--dim);transition:.18s;
+}
+.switch.on{background:#1e3a24;border-color:var(--acc-dim)}
+.switch.on::after{left:22px;background:var(--acc)}
+
+.panel .seg{background:var(--panel);border-radius:8px;padding:3px;gap:2px}
+.panel .seg button{padding:6px 12px;font-size:13px;border-radius:6px;color:var(--dim)}
+.panel .seg button.on{background:#22322a;color:var(--acc)}
+
+select{
+  background:var(--panel);border:1px solid var(--line);color:var(--txt);border-radius:8px;
+  padding:7px 11px;font-size:13px;font-family:inherit;outline:none;cursor:pointer;min-width:150px;
+}
+select:focus{border-color:var(--acc-dim)}
+
+/* ---------- misc ---------- */
+#hiddenInput{
+  position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;border:0;padding:0;
+  background:transparent;color:transparent;z-index:-1;
+}
+[hidden]{display:none!important}
+.footer{margin-top:44px;text-align:center;color:var(--dim2);font-size:11.5px;letter-spacing:.4px}
+.footer b{color:var(--acc-dim);font-weight:800}
+.toast{
+  position:fixed;bottom:26px;left:50%;transform:translate(-50%,20px);opacity:0;
+  background:var(--panel2);border:1px solid var(--line);padding:11px 20px;border-radius:9px;
+  font-size:13px;color:var(--txt);transition:.25s;pointer-events:none;z-index:200;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:760px){
+  .words-wrap{font-size:1.35rem;line-height:2.4rem;height:calc(3.1*2.4rem)}
+  .bigstat .v{font-size:44px}
+  .grid2{grid-template-columns:1fr}
+  .key{width:28px;height:34px;font-size:11px}
+  .key.w7{width:190px}
+  .key.w2-2{width:66px}.key.w2{width:58px}.key.w1-5{width:44px}
+}
+</style>
+</head>
+<body>
+<input id="hiddenInput" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot"></span>Baro<span>-Type</span>
+      <small>türkçe hız testi</small>
+    </div>
+    <nav class="topnav">
+      <button data-open="settings"><span class="ico">⚙</span>Ayarlar</button>
+      <button data-open="history"><span class="ico">▤</span>Geçmiş &amp; İstatistik</button>
+      <button id="helpBtn"><span class="ico">?</span>Kısayollar</button>
+    </nav>
+  </header>
+
+  <!-- ========== TEST ========== -->
+  <section id="view-test">
+    <div class="configbar">
+      <div class="seg" id="modeSeg">
+        <button data-mode="time">süre</button>
+        <button data-mode="words">kelime</button>
+      </div>
+      <div class="sep"></div>
+      <div class="seg" id="valueSeg"></div>
+      <div class="sep"></div>
+      <span class="cfg-label">zorluk</span>
+      <div class="seg" id="diffSeg">
+        <button data-diff="kolay">kolay</button>
+        <button data-diff="orta">orta</button>
+        <button data-diff="zor">zor</button>
+        <button data-diff="uzman">uzman</button>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn sm ghost" data-open="settings">+ gelişmiş</button>
+    </div>
+
+    <div class="testbar">
+      <div class="tstat"><span class="v" id="stTimer">30</span><span class="l" id="stTimerLabel">saniye</span></div>
+      <div class="tstat dim" id="wpmBox"><span class="v" id="stWpm">0</span><span class="l">kelime/dk</span></div>
+      <div class="tstat dim" id="accBox"><span class="v" id="stAcc">100</span><span class="l">doğruluk %</span></div>
+      <div class="tstat dim" id="errBox"><span class="v" id="stErr">0</span><span class="l">hata</span></div>
+      <div class="spacer"></div>
+      <div class="tstat dim" style="text-align:right"><span class="v" id="stWords" style="font-size:18px">0</span><span class="l">kelime</span></div>
+    </div>
+
+    <div class="typing-area" id="typingArea">
+      <div class="words-wrap" id="wordsWrap">
+        <div id="words"><div id="caret"></div></div>
+      </div>
+      <div class="focus-hint" id="focusHint">yazmaya başlamak için buraya tıkla</div>
+    </div>
+
+    <div class="test-actions">
+      <button class="btn acc" id="restartBtn"><span class="ico">↻</span>yeniden başlat</button>
+      <button class="btn ghost" id="newWordsBtn"><span class="ico">⇄</span>yeni kelimeler</button>
+      <span class="kbd-hint"><kbd>esc</kbd> yeniden · <kbd>tab</kbd> yeni test</span>
+    </div>
+  </section>
+
+  <!-- ========== RESULT ========== -->
+  <section id="view-result" hidden></section>
+
+  <!-- ========== HISTORY ========== -->
+  <section id="view-history" hidden></section>
+
+  <div class="footer">yazdıkça öğren · <b>Baro-Type</b> · yerel çalışır, hiçbir veri dışarı gitmez</div>
+</div>
+
+<!-- ========== SETTINGS PANEL ========== -->
+<div class="panel-mask" id="settingsMask" hidden>
+  <div class="panel">
+    <div class="panel-head">
+      <h2>Ayarlar</h2>
+      <button class="x" data-close>×</button>
+    </div>
+    <div class="panel-body" id="settingsBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* =========================================================
+   ollitype — türkçe kelime hız testi
+   tek dosya, bağımlılık yok, veri localstorage'da
+   ========================================================= */
+
+/* ----------------------------- kelime havuzları ----------------------------- */
+const W_COMMON = `
+bir bu şu o ve ile de da ki mi mı mu mü ne çok az daha en gibi kadar sonra önce şimdi
+bugün yarın dün sabah akşam gece gündüz gün hafta ay yıl saat dakika saniye zaman vakit an
+insan adam kadın çocuk kız oğlan anne baba kardeş abla ağabey aile ev oda mutfak kapı pencere
+masa sandalye yatak duvar tavan yer zemin sokak cadde şehir köy ülke dünya gökyüzü güneş yıldız
+bulut yağmur kar rüzgar fırtına hava su toprak ateş taş kum deniz göl nehir dağ tepe orman ağaç
+yaprak çiçek meyve sebze ekmek peynir süt et balık yumurta tuz şeker çay kahve yemek içmek
+pişirmek doymak aç tok tatlı tuzlu acı ekşi sıcak soğuk ılık büyük küçük uzun kısa geniş dar
+yüksek alçak ağır hafif hızlı yavaş yeni eski genç yaşlı güzel çirkin iyi kötü doğru yanlış
+kolay zor temiz kirli açık kapalı boş dolu ucuz pahalı zengin fakir güçlü zayıf sağlıklı hasta
+mutlu üzgün kızgın korkmuş şaşkın yorgun dinç uyanık uykulu sessiz gürültülü aydınlık karanlık
+renkli renksiz kırmızı mavi yeşil sarı siyah beyaz mor turuncu pembe gri kahverengi el kol bacak
+ayak parmak baş yüz göz kulak burun ağız diş dil dudak saç boyun omuz göğüs sırt karın kalp
+akciğer mide beyin kan kemik deri tırnak ses nefes gülümseme bakış yürümek koşmak oturmak
+kalkmak yatmak dönmek bakmak görmek duymak dinlemek konuşmak söylemek anlatmak sormak cevap
+almak bırakmak tutmak taşımak açmak kapatmak kesmek kırmak yapmak etmek çalışmak oynamak okumak
+yazmak çizmek öğrenmek öğretmek bilmek anlamak düşünmek hatırlamak unutmak sevmek istemek
+beğenmek gülmek ağlamak bağırmak fısıldamak susmak beklemek gelmek gitmek kalmak kaçmak uçmak
+yüzmek tırmanmak düşmek uyanmak uyumak rüya hayal umut korku sevinç üzüntü öfke sabır cesaret
+güven şüphe merak alışkanlık değişim gelişim başlangıç sonuç neden amaç yöntem çözüm sorun
+fikir düşünce bilgi bilim sanat müzik resim şiir roman hikaye masal efsane gerçek yalan sır haber
+mektup gazete dergi kitap defter kalem kağıt silgi cetvel harita fotoğraf film tiyatro sinema
+sahne oyuncu seyirci konser şarkı söz melodi ritim dans dansçı türkü ağıt ninni destan öykü
+deneme makale eleştiri çeviri basım yayın sayfa satır sütun başlık dipnot dizin sözlük
+ansiklopedi kütüphane raf arşiv belge dosya klasör kayıt imza mühür zarf adres telefon
+bilgisayar ekran klavye fare yazıcı tarayıcı hoparlör kulaklık kamera pil şarj kablo priz
+düğme anahtar lamba avize perde halı yastık battaniye yorgan çarşaf dolap çekmece balkon bahçe
+çit merdiven asansör koridor çatı bodrum kiler apartman mahalle meydan park köprü tünel istasyon
+havalimanı tren otobüs araba bisiklet motosiklet gemi uçak roket yelken kürek tekerlek direksiyon
+motor yakıt benzin lastik fren vites korna kask koltuk emniyet yolculuk seyahat tatil konaklama
+otel restoran lokanta kafe fırın kasap manav bakkal market alışveriş para kuruş lira bütçe fatura
+makbuz kasa hesap borç kredi banka şube kuyruk sıra numara etiket fiyat indirim kampanya teklif
+sözleşme anlaşma ortaklık şirket fabrika atölye üretim tüketim ticaret ihracat ithalat pazar
+rekabet kalite standart ölçü birim metre kilo litre gram ton derece yüzde oran ortalama toplam
+fark çarpım bölüm kalan kesir geometri üçgen kare daire çember açı kenar köşe çizgi nokta düzlem
+hacim alan çevre uzunluk genişlik derinlik yükseklik ağırlık hız kuvvet enerji güç verim makine
+cihaz alet vida somun cıvata çekiç tornavida pense testere matkap kaynak lehim tel çivi tahta
+metal plastik cam kauçuk beton tuğla harç kireç çimento boya vernik fırça rulo iskele korkuluk
+temel kolon kiriş sıva marangoz demirci tesisat boru vana musluk lavabo küvet duş tuvalet banyo
+havlu sabun şampuan diş macun krem losyon parfüm ayna tıraş makine makas tarak bornoz terlik
+pijama gömlek pantolon ceket mont kazak hırka atkı bere eldiven çorap ayakkabı bot sandalet
+kemer düğme cep yaka dikiş iğne iplik kumaş yün pamuk kürk düğüm örgü nakış desen çizgili
+kareli beden kalıp terzi prova ütü çamaşır leke deterjan süpürge toz bez kova paspas çöp atık
+dönüşüm kirlilik temizlik hijyen hastane doktor hemşire eczane ilaç reçete aşı serum ameliyat
+tedavi kontrol muayene tahlil röntgen tarama teşhis tedbir önlem acil ambulans itfaiye polis
+asker jandarma güvenlik nöbet devriye suç ceza mahkeme hâkim savcı avukat dava tanık delil karar
+itiraz temyiz hapis tutuklu tahliye adalet hukuk kanun madde yönetmelik tüzük anayasa meclis
+seçim oy sandık aday parti siyaset hükümet bakanlık bakan vali belediye başkan muhtar memur amir
+müdür sekreter çalışan işçi emekli stajyer öğrenci öğretmen profesör akademisyen mühendis mimar
+muhasebeci gazeteci yazar şair ressam heykeltıraş besteci orkestra koro solist yönetmen senarist
+kameraman fotoğrafçı tasarımcı yazılımcı analist uzman danışman temsilci yorum eleştirmen
+izleyici dinleyici okur yazardan taşradan kentten köyden denizden dağdan gökten yerden gökte
+sabırla sevgiyle özlemle hasretle umutla korkuyla sevinçle gözyaşıyla kahkahayla sessizce
+yavaşça hızla aniden birden hemen şimdi sonra biraz fazla eksik tam yarım bütün parça tane adet
+düzine deste çift tek ikili üçlü dörtlü beşli altılı yedili sekizli dokuzlu onlu yüzlerce
+binlerce milyonlarca sayısız birçok birkaç hiçbir herhangi bazı tüm bütün hepsi hiç kimse
+birisi kimse herkes kimin nerede neden nasıl niçin ne zaman hangi kaç hangisi şöyle böyle
+öyle şurada burada orada nereye buraya şuraya oraya nereden buradan şuradan oradan
+`;
+
+const W_COMMON2 = `
+badem fındık fıstık ceviz kestane üzüm kiraz vişne şeftali kayısı erik nar incir dut kavun
+karpuz çilek böğürtlen ahududu limon portakal mandalina greyfurt muz ananas kivi patates soğan
+sarımsak havuç turp lahana ıspanak marul maydanoz roka nane fesleğen kekik biber patlıcan kabak
+salatalık domates fasulye nohut mercimek bulgur pirinç makarna irmik yulaf buğday mısır zeytin
+tereyağı yoğurt kaymak çökelek kaşar lor hellim sucuk pastırma salam sosis tavuk hindi kuzu dana
+koyun keçi horoz tavşan ördek kaz güvercin koltuk sehpa kitaplık vitrin büfe komodin şifonyer
+gardırop askılık portmanto abajur şamdan mum kibrit çakmak sürahi bardak tabak kaşık çatal bıçak
+tencere tava kepçe kevgir rende süzgeç mikser ocak buzdolabı kurutma karyola baza nevresim
+kilim seccade ova plato yayla sıradağ körfez koy boğaz ada yarımada kıyı sahil falez mağara
+obruk kanyon şelale çağlayan gölcük bozkır step çöl vaha kumul doruk etek geçit erdem ahlak
+vicdan merhamet dürüstlük yalancılık kibir kıskançlık haset nefret şefkat sevecenlik bağlılık
+cömertlik pintilik tembellik çalışkanlık tahammül hoşgörü önyargı özgürlük kölelik eşitlik
+adaletsizlik umutsuzluk karamsarlık iyimserlik kötümserlik korkaklık çekingenlik utanç
+sürünmek emeklemek zıplamak sekme kaymak yuvarlanmak sallanmak sarsılmak titremek ürpermek
+terlemek esnemek hapşırmak öksürmek horlamak mırıldanmak haykırmak inlemek sızlanmak yakarmak
+kavga barışmak sarılmak öpmek okşamak çimdiklemek gıdıklamak sürüklemek itmek çekmek fırlatmak
+yakalamak saklamak aramak bulmak kaybetmek kazanmak biriktirmek harcamak ödemek satmak
+kiralamak boyamak yıkamak silmek süpürmek düzenlemek toplamak dağıtmak yapıştırmak dikmek
+örmek dokumak ütülemek kızartmak haşlamak yoğurmak çırpmak karıştırmak süzmek doğramak
+rendeleme tatmak koklamak izlemek gözlemek denemek başarmak vazgeçmek ertelemek hızlanmak
+yavaşlamak durmak bitirmek başlamak adaletli aday adaş adil adım afacan afiş afiyet ahbap ahenk
+ahır ahit ahşap akıllı akıcı akın akıntı akort akraba akrep akrobat aksak aksan aksesuar aksilik
+aksiyon aktarım aktör algı alıkoymak alımlı alıngan alıntı alışık alıştırma alkış altın altlık
+altyapı alüminyum ambalaj ambar amblem amca amfi amigo amortisör ampul anadil anakara analiz
+anaokulu anapara anarşi anason anbean anket anlamlı anlaşılır anlaşma anlatım anlayış anlık
+anonim anormal ansızın antika antlaşma antoloji antrenman apansız apayrı aparat apolet aptal
+aralık aralıksız araştırma arıza arkadaş armağan armut armoni arpa arsa arsız artçı arter artık
+artırma artist asabi asalet asayiş asfalt asılsız asil askerlik askı aslan asma astım aşama
+aşçı aşevi aşık aşılama aşınma aşiret aşure atak atalet atama ataşe ateşkes atlamak atlatmak
+atlas atlet atletik atmak atmosfer atom avans avantaj avare avuç avurt ayar ayaz ayçiçeği aydın
+aydınlatma ayık ayıp ayırmak aykırı aylak aylık ayran ayrıcalık ayrık ayrılık ayrım ayva azap
+azar azat azgın azık azim aziz azot bacak baca bademcik badana bagaj bağ bahane bahar bahçıvan
+bahis bahşiş baht bakır bakış baki bakla balçık baldır balıkçı ballı balon balta bamya bandana
+bando bant bar baraj bardak barfiks barınak barış barka barometre barut basamak basınç baskı
+baskın basma baston başarı başarısız başkaca başkan başvuru batak batarya batı batık batıl
+bavul bayat baygın bayır baykuş bayrak bayram baz bebek beceri bedel bedevi beğeni bej bekçi
+beklenti belde belge belirli belirsiz belli belirti bemol bencil benek beniz benlik bent benzetme
+beraber berbat berber bereket beri berrak besi beste beşik betim beyan beyaz beyit bez bezek
+bezelye bezgin bıçak bıkkın bıldırcın bıyık biberiye biçare biçim bidon bilek bilet bilgin
+bilişim bilye bina binek binici binlik biricik birikim birlik bitki bitkin blok blucin bluz
+bobin boğa boğaz boğum bohem boks bolluk bomba boncuk bone bonfile bono bonservis bordo boru
+bostan boşanma boşboğaz boşluk boyacı boykot boylam boza bozayı bozgun bozkır bozuk bozulma
+böbrek böcek böğürtlen bölge bölme bölük bölüm bölünme börek böylece brifing bronz bronşit
+broşür bucak budak budala budama büfe buğday buğu buhran bukle bulaşık bulaşıcı bulgu bulgur
+bura burç burgu burjuva burma burs buse butik bücür bükme büküm bünye büro bürokrat büst bütçe
+bütünleme büyü büyücü büyükanne büyükbaba büyükelçi büyülü büzgü büzülme cadde cadı cağlık
+cahil caiz cam cami camsı can canavar canlı cansız cariye casus cazip cebir cehennem cehre
+ceket celp cemre cendere cennet cenup cephane cephe cerahat cereme cergi cerrah cesur ceviz
+ceylan cılız cımbız cıvata cıvık cibinlik ciddi ciğer cihaz cila cilt cimri cinai cingene
+cins cips cisim civar coğrafya coşku cömert cuma cumba cumburlop cunta cuvara cübbe cüce
+cüda cüret cüruf cüzdan çaba çabuk çadır çağ çağla çağrı çakal çakı çakıl çalgı çalı çalışma
+çam çamur çan çanak çanta çap çapa çapraz çarçur çare çargâh çarşaf çarşı çatal çatı çatlak
+çavdar çavuş çayır çekiç çekmece çelenk çelik çene çengel çerçeve çevre çeyrek çıban çıkar
+çıkrık çınar çıngırak çıplak çırak çiçek çiftlik çiğ çile çilek çimen çingene çini çipura
+çirkin çiroz çit çiy çizelge çizgi çoban çocukluk çoğunluk çokluk çoluk çorak çorba çöl
+çömlek çöp çukur çuval çünkü dağınık dahi daim dair daire dalavere dalga dalgıç dalgın
+dam damak damar damat damga damıtma damla dana dansçı dargın darbe darboğaz dargın davet
+davul dayak dayanak dayı dede dedikodu defa defne defter deforme değer değnek dehr deli
+delik delil demet demir demirci demlik denge denizci denk depo deprem derece deri derin
+dergi derman dert derviş desen deste destan destek deşarj detay deva deve devir devre
+dezavantaj dırdır dış diken dikdörtgen dikiş dikiz dilbilim dilek dilim dilsiz dimağ dinamo
+dinç dinleyici dip dipçik diploma dirayet direk diri diriliş dirsek disiplin disk divan diyar
+diyet dizel dizgi dizgin dizi doğa doğal doğrama doğru doğu doğum doktor dokuma dokuz dolap
+dolgu dolma dolu domates domuz donanım donuk dorse dost dosya doygun doyum doz döl dölüt
+döner dönem dönüş dördüz döşeme döviz dövme dua dualizm dubara dudak dudu duman dumur durak
+durgun duru durum duş dut duvak duvar duyarga duygu duyu düğme düğün dükkan dümen dünya
+dürbün dürüst düşes düşman düşük düz düzen düzine ebat ebe ecel ekonomi ecza eda edat
+edepli edep edebi eder eflatun efsane eğe eğik eğitim eğlence ehil ejder ek ekin ekip
+eklem ekmek ekran eksen eksi ekşi ekti elbise elçi eldiven elektrik eleman elem eleştiri
+elmas emek emel emir emlak emniyet emsal emzirme enayi enerji engebe engel enik enkaz
+ense entari enstrüman epey ekip er erdem ergen erik eril erinç erişim erkek erken erkete
+erzak esans esaret esen eser esik esin esinti esir eski eskrim esmer esna esnek espri
+esrar eşarp eşek eşik eşit eşkıya eşraf etajer etap etek etiket etkin etol etyemez evcil
+evlat evre evrim eylem eylül eza ezber ezgi ezik faal fabrika fahiş fahri faiz faka fakir
+fakülte fal falan falso fanila fanus far fare farfara fark farklı fasıl fasulye fatura
+fayda fazla fazilet federasyon felaket felç felek felsefe fena fener feodal ferah ferdi
+feri feribot ferman festival fetih fetva fıçı fındık fırça fırın fırka fırlak fısıltı fıtık
+fidan fide fidye figür fihrist fiil fikir fil file filiz film filo filtre fincan fişek
+fitness fiyat fiyaka fizik flaş flora flört flüt fodul folklor fon fondan form formül
+fors fotograf fosfor fosil foye fraksiyon frak fren frenk frigo frikik friski fuar fuaye
+fukara futbol fünye füze gabari gaddar gaf gaflet gaga gak galaksi galeri galiba galip
+galon gam gamze gani gar garaj garanti gardiyan garip garson gasil gasp gastrit gaşiy
+gaye gayret gaz gazel gazete gazino gazi gebelik gecekondu geda gedik geçen geçer geçit
+geda gemi gemici gençlik gene genel genelev genetik genişlik geometri gerçek gerçi gerdan
+gergin geri gerilim germe getir gevrek gevşek gezegen gezgin gezi gıcık gıda gına gırtlak
+gıybet gibi gider giderayak gidon gine giriş girişim gişe gitgide giyim giysi gizem gizli
+gocuk gol gonca gong gonye goralı gövde gözdağı gözenek gözleme gözlük gramer grup gudde
+gurbet gurup gübre güçlük güde güğüm gül güle gülle gülünç gülyağı gümüş günah gündem
+günlük gür gürbüz güreş gürlek gürültü güve güvenç güzelce güzergah güzide had hadi
+hadise hafıza hafta hafif haham hain hak hakem haki hakikat hakim hakaretsiz hala halat
+halay hale halef halel halhal hali hâlâ halı halk halka ham hamak hamal hamam hamile
+hamle hamsi hamur han hancı handikap hangar hanım hap hapis hara harabe haram harap
+hareket hareketli harf harharyas harıl harita harlı hasat haset hasım hasır hasis
+hasret hasta hastane hasta hasır hat hatalı hatıra hatip hatır hav havadis hava havalı
+havan havas havlu havuç havuz havya hay hayal hayat haydi hayıf hayır haylaz hayran
+hayret hayvan haz hazan hazar hazık hazım hazine hazır hece hedef heder hediye heft
+hela helak hele helva hemen hemşire hendeği hendek henüz hepsi hepten herif herze hesap
+heves heybe heyecan heyet heykel haykırı hıfz hırs hırka hıyar hız hızar hibe hicap
+hiçlik hidayet hiddet hile himaye hindi hinoğlu his hisar hisse hit hitap hizmet hoca
+hödük höyük hukuk hulusi hurda hurma husumet huysuz huzur hücre hüküm hülya hüner
+hür hürriyet hüsran hüzün ılıca ılıman ılgın ılgıt ıpıslak ırak ısı ısırgan ıska
+ıslah ıslak ıslık ıspanak ısrar ıssız ısıtma ışık ışıltı ıtır izabe izan izci
+izdiham izin izlek jandarma jant japon jest jeton jilet jimnastik jip jokey jübile
+judo jüri jüt kabaağaç kaba kabak kaban kabare kabile kabin kablo kabuk kaburga kabza
+kadar kadeh kader kadınca kadro kafa kafes kafiye kağıt kahır kahpe kahvaltı kaide
+kail kale kalem kalfa kalıp kalın kalite kalkan kalp kalsa kama kamara kamber kamçı
+kamp kamus kan kanal kanarya kanca kanca kanepe kanı kanıt kanun kanyon kap kapak
+kaparo kapasite kapi kaplan kapris kaptan kapüşon kar kara karar karbon karga kargo
+karınca kariyer karma karnaval karpuz kart karış kartal kas kasa kasaba kasap kasım
+kasket kasnak kastar kaş kaşık kaşkol kat katır katkı katman kaval kavanoz kavga
+kavim kavis kavuk kavun kavurma kaya kayı kayık kayıt kaymak kaynak kaza kazanç kazı
+kebap keçe keçi keder kefal kefen kehanet kek kekik keklik kel kelam kelebek kelek
+kelepçe keler kelime kelime kilim kemal keman kemer kemik kendi kenevir kent kepek
+kepenk keper kerem kereste kerpeten kerpiç kertik kervan kese kesek kesik kesin
+keskin keşif keşiş keşmekeş ket keten keven keyif kıble kıç kıdem kılavuz kılçık
+kılıç kılıf kılık kıl payı kına kınnap kıraat kırat kıravat kırbaç kırık kırlangıç
+kırpma kısa kıskaç kıskanç kısmak kısmet kıstas kışla kıvam kıvılcım kıvrım kıyafet
+kıyamet kıyas kıyı kıyma kıymet kızıl kızılcık kibar kibrit kilim kilit kilitli
+kilise kilitleme kilometre kimlik kimya kin kir kira kiraz kirli kişi kişilik kitap
+kitle kivi klasik klasör klor klube klüp koalisyon kobra koç kodes kof koğuş kokarca
+kokteyl koku kol koli kolektif kolej koleksiyon koltuk koma komedi kominik komplo
+kompozisyon komşu konak konser konserve kontrol konu konuk konyak koordinat kopça
+kopil kopuk kor kore korku koro korsan kort kortej koru korkuluk koro koy koyun koza
+köfte kök köle kolçek köpek köprü körfez körük köse kös köşe kötü köy kral kravat
+kredi krem kriz kroki krom kucak kuçu kuğu kudret kuduz kuğu kukla kulaç kule kulis
+kulak kulp kuluçka kulüp kum kumanda kumar kumaş kumru kundak kunduz kupa kupon
+kur kural kurbağa kurgu kurmay kurs kursun kurt kurtçuk kurum kuruş kusur kuş kuşak
+kuşku kuşluk kutu kutup kuyruk kuyu kuzu küçük küf küfe küflü küçümseme külah küme
+künye küp kürk kürsü küskün küstah kütle kütük lakin lala lamba lastik latife
+lava lavabo lazım leblebi leke lehçe lehim leylek lezzet liman limon lira lisan
+lise liste lojman lokma lokum lort lotus lozan lüfer lüks lüle lütuf macera maaş
+maço madde maden mafya mahal mahalle mahkum mahsul mail majör makam makarna makas
+makale makam makara maket makine maksat makyaj mal mala malzeme mama manav manda
+mandal mandalina mandolin manga mani manşet mantar mantık manto marangoz mareşal
+marj marka marmelat mars marul masa masal maske masraf mat matara matbaa matkap
+mavi maya mayın mayo mayonez mazgal mazi mazot mebus mecaz mecbur meclis mecra meç
+mecmua medeniyet medya mefruş meğer mekan mekanik mekik mektep melodi memba meme
+memnun memur menderes mendil menekşe menfaat menfez menü merak merasim mercan mercek
+merci merdiven merhem merhaba meridyen mermer mermi mersi mert mertek merkez mesaj
+mesai mescit mesele mesken meslek mesnet mester mesut meşe meşgul meşin metafor
+metal metan metin metot metre mevki mevsim mevzu mey meydan meyhane meyil meyve
+meze mezhep mezun mısra mıknatıs mısır mızrak miat mide midi mihver mil milat
+millet milföy mimar mina minare mink mine mini minik minnet mira miras mis misal
+misk misafir misina mit miting miyav mizah mizan mizansen mobilya moda model modem
+mola molekül moloz moment monitör montaj mor moral moren morina motif motor muamma
+muayene mucize mudi muhabbet muhtar muhbir muhit muhteşem mukavva mukadder mum
+mumya muntazam murat musibet musluk muska mutlu mutfak mutat muzaffer muz mühür
+müjde mülk mülakat mühlet mümkün münferit müsait müzik müze nabız naçar nadas
+nadir nafaka naif nakil nakış nal nalbur nam namaz namlu namus nane nar nardenk
+narin narkoz nasip nasır naşir natürmort naylon nazik nazır nebat nefes nefis nefret
+nehir nem nema nemrut neptün nergis nesh neşe neşter netameli nev neyse nezle
+nikah nikotin nimet nine ninni nispi nitekim nişan nokta nordik nostalji not nöbet
+numara nur nüfus nüsha oda odak odun ofis oflaz ofsayt oğlan oğul oje ok okka okul
+okunuş okuma okur olanak olay olgu olgun olası olta oluk oluş omuz onarım onay
+onbaşı ondalık onur opera oran ordu organ orkide orman orta ortak oruç osmanlı
+ot otel otlak otoban otopark oto ova oval ovmak oya oyalamak oy birliği oygu oyma
+oymak oysa oyun ozan öbek öbür ödül ödünç öfke öğe öğle öğrenci öğüt öhö ökse
+ölçek ölçü ölü ölüm ömür ön önce önder önlem önsezi öpücük ördek örf örgü örnek
+örs örtü öteki ötüş övgü öykü öz özel özen özet özge özgür özlem özür pabuç
+paça pafta pahalı paket pala palan palet palmiye palto pamuk panayır pancar pandik
+panel panik panjur pankart pano pansiyon pantolon pantomim papara papatya papel
+papyon para paradigma paragraf paraka paralel paratoner pardon parfüm park parke
+parlak parmak parodi parola parsel partal parti partner pas pasaj pasaport pasif
+paslı paspas pasta pastel pastırma paşa pat patates paten patent patika patinaj
+patlak patron patates pay payanda payda payız paytak pazar pazen peçe pedal pehlivan
+pek pekala peki pelerin pelikan pelte pelür pembe pemi penbe pencere pende penguen
+penis pençe pense perde perese performans pergel peri periyot perma peron persenk
+peruk pervane pes peşin peştamal petek petrol peynir peyzaj pınar pırasa pırıl
+pıtrak pikap piknik pil pilav pilot pim pinti pipo pirinç pirzola pis piskopos
+pist piston pişkin pişman pite piti piyade piyango piyano piyasa piyes plaj plaka
+plan planya plastik platform platin plazma plea pleb proletarya plise pofuduk poğaça
+poker polen polis poligon politika polka pompa popo porselen porsiyon portakal
+portre portre poz pozisyon pöç pöti pratik pres prens prensip prim prensip priz
+prizma prob profil program proje prolog promosyon propaganda protesto prova pudra
+puf pul pupa puro pus pusu put püre püskül püstül püfleme rabıta racon radar
+radyo raf rafine rağbet rahat rahibe rakam raket rakı rakip rakkas ralli ramak
+rampa randevu randıman rapor rap rastık raşitik ratıp ravent ray razı reaksiyon
+reaya reçel reçete reçine reddiye referans refleks reform refüj rehber rehin
+rejim reklam rekor rektör remil remiz rençper rengarenk renk rente repertuvar
+resen resim resmi resul reşit revani revir rey rezalet rezerv rıhtım rıza ribat
+rica rida rijit rıhtım rikkat rina risale risk ritim rivayet riyakar rize roba
+robot rodiya roka rol roman romatizma romen romuz ronta rop ropdöşambr rota rotor
+roz ropdöşambr röle rölyef römork rönesans rötar rötuş rugan ruh ruj rulet rulo
+rumuz rup rüya rüzgar rüzgarlık saat sabah sabık sabır sabit sabun sabıka saç
+sada sadaka sade sadık saf safa safir safra sağ sağduyu sağlam sağlık saha sahaf
+sahil sahi sahne sahte saik sail saka sakal sakat sakin sakıt saklı saklı saksofon
+saksı sal sala salak salam salatalık salça saldırı salep salgı salgın salı salım
+salih salise salkım salma salon salpa salsa salt saltanat salya sam saman samimi
+samsun samur samyeli sanat sancak sancı sandal sandalye sandık sanem sanı sanık
+sanki sanrı sansar santral santur sap sapak sapan sapık sapma sarayt saray sargı
+sarı sarkıt sarma sarnıç sarp sarsak sarımsak satıcı satır satranç sav savak
+savan savcı savruk sayfa saygı sayı saydam saygın saygısız sayrı saz sazan sazcı
+sebep sebze seçim seçki sedef sedir sedye sefa sefer sefil seher sekiz sektör
+sekstant sel selam selamet selatin sele selef selim selvi sema semah semaver
+sembol semer semir semiz sempati semt senaryo sendeleme senet senfoni sergi seri
+serin serüven servi seslenme sessiz sevap sevda sevgi sevinç seyir seyis seyrek
+seyyar sezgi sıcak sıçan sıfat sıfır sığ sığır sıhhat sık sıkı sıkıntı sıla
+sınav sınıf sıra sırat sırf sırık sırım sırma sırt sıva sıvı sıygı sızı sızıntı
+sicil sifon siğil sihir sikke silah silgi silik silo sima simge simit simsar
+sincap sinek sinema sinir sinsi sinyal sipariş siper sipil siroz sirk sirke
+sirto sistem sitem site sivil sivri sivrisinek siyah siyaset siyahi size soba
+sofra soğan soğuk sohbet sokak sokulgan sol solak solucan somun somurtkan sondaj
+sonuç sopa sorgu soru sorun sos sosis sosyal soylu soyut söğüt söke sömestir
+söylem söylenti sözcük sözleşme spor su subay sucu suç sudan suflör suikast
+sukut sülale sülfür sülük sülün sümbül sümer süngü sünger süprüntü sürat sürç
+süre sürgü sürgün sürme sürpriz süs süslü süt sütun süveter süzgeç şafak
+şah şahin şahıs şair şaka şakayık şal şalgam şalter şalvar şam şamandıra şamata
+şamdan şampuan şamua şan şans şantaj şap şapel şapka şarap şarampol şarj şark
+şarkı şart şaşı şato şayet şebek şeker şekil şelale şema şempanze şen şenlik
+şerbet şeref şerh şerit şerbet şeytan şey şıra şık şımarık şıp şile şilep
+şimal şimdi şimşek şiir şike şile şilep şilte şimşir şipşak şiraze şirin şişe
+şişman şive şoför şok şort şose şöhret şölen şöyle şûra şurup şüphe tabaka
+tabak taban tabanca tabela tabiat tabii tablo tabur tabut taç tafta tahıl tahin
+tahliye taht tahvil tak takas takdir takı takım takip takke taklit takoz takvim
+tal talan talaş talep talih talim talip tam tamah tamam tambur tampon tane
+tanık tanım tanrı tantana tapa tapu taraf tarak tarama tarçın tarih tarla tartı
+tarz tas tasa tasarı tasma taş taşıt tat tatbik tatil tatlı tatsız tava tavan
+tavır tavla tavşan tavuk tavus tay tayfa tayfun tayin taze tazı tebahhur tebeşir
+tebrik tecrübe tedavi tedbir tediye tefrika tehdit tehlike tek tekel tekil tekir
+tekli tekme tekne tel telaş telaffuz telas telek telefon telek telet televizyon
+telgraf telkin teltik tema temas tembel temel temiz tempo temrin temsil ten
+tencere teneffüs tenis tenkit tente tenzil tepe tepki tepsi ter terakki terazi
+terbiye tercih tere tereke tereyağı terim terlik termometre termos ters tertip
+terzi tesadüf tesis teslim teslis tespih test testere teşhis teşvik tether
+tetik tevatür teyit teyp tez tezgah tıbbi tıfıl tıkaç tıkanma tıknaz tılsım
+tımar tıp tıpa tıpatıp tırnak tırpan tırtıl tirit tiryaki titan tişört tohum
+tok tokalı tokat tokmak tomruk tomurcuk ton tonaj tonoz top topal toplam toprak
+topuk topuz torba torik torna toros torpil tortu tos tost tosun toz trafik
+trafo trajedi trakya trampet tramvay transfer trans transit trent trap tretuvar
+tribün triko trilyon trompet tropik tulum tulumba tuluat tunç tur turba turaç
+turna turp turşu tuş tutam tutku tutsak tutum tuval tuz tuğla tüfek tüh tükenmez
+tül tülbent tüm tümsek tünel tüp türbe türev türkü tüy tüzük uç uçak uçkur
+uçurtma ufuk uğur uğultu ukala ukde ulak ulama ulu ulus umut un unsur unvan
+ur upuzun uranyum urluk us usare ustura uşak utanç uygar uyku uyum uzak uzay
+uzman uzun uydu uydu üçlü üflemek üfürük ülke ülkü ültimatom ümit ün ünite
+ünlem ünlü ürün üs üslup üstat üstün üşenme ütopya ütü üvez üye üzgün üzüm
+üşüşme vaat vade vadi vaha vahşi vaiz vaka vakar vakıf vakit vaktiyle vali
+valiz vals vantilatör vapur var varak varil variyet varlık varyete vasat vasi
+vasıf vasıta vatan vatka vatoz vazgeçme vazife vazo veda vefa vekil velet
+veli velur veranda verem veri verim verme vesait vesika veteriner vetire
+vezir vıcık vicdan vida video vinç viraj viran virgül virüs viski vişne vites
+vitrin viyola vizon vize vizon vokal volkan volt vole vurgu vuruş vücut yaba
+yad yadigar yağ yağı yağmur yaka yakamoz yakın yaklaşım yakut yalama yalan
+yalı yalın yalız yalnız yama yamaç yamuk yan yanak yanardağ yandaş yangı
+yanıt yanlış yansı yansıma yantra yapı yapışık yaprak yara yarar yaratık
+yarba yarga yarı yarım yarış yarka yarlık yarım yas yasa yasak yastık yaş
+yaşam yat yatak yatay yatık yatırım yatsı yavan yavru yay yaya yayık yayla
+yaz yazar yazgı yazı yazılım yedek yedi yediemin yegane yeğen yekpare yel
+yelken yelpaze yem yemek yemeni yemin yemiş yen yenge yengeç yeni yenice
+yer yerli yeşil yeşim yeter yetim yetki yetenek yeter yetişkin yevmiye yiğit
+yine yirmi yiv yiyecek yoğun yoğurt yok yoksul yokuş yol yolcu yonca yorgun
+yorma yortu yosun yoz yönetim yön yöre yörük yudum yufka yular yumak yumru
+yumurta yumuşak yunus yurt yurttaş yusufçuk yutak yutturmaca yuva yuvarlak
+yüce yük yüklem yükseliş yüksük yülemek yün yürek yürüyüş yüze yüzey yüzgeç
+yüzük yüzücü zaaf zafer zahire zahmet zam zaman zambak zamir zampara zanaat
+zanlı zapt zambur zap zarf zar zara zarar zarif zart zaten zatürre zavallı
+zayıf zebra zelzele zemberek zemin zencefil zengin zerdali zerre zeval zevk
+zeybek zeytin zıbın zıpkın zırh zıt zifir zihin zikir zil zilyet zimmet
+zincir zindan zinde ziraat zirdel ziyafet ziyan ziyaret zoka zonta zor zorba
+zorlu zulüm zümre zümrüt züppe zürafa
+`;
+
+const W_LONG = `
+anlaşılabilirlik sürdürülebilirlik sürdürülemezlik bağımsızlaştırma kurumsallaştırma
+uluslararasılaşma uluslararasılaştırma ölçümlenebilirlik değerlendirilebilirlik yapılandırmacılık
+bütünleştiricilik çokkültürlülük küreselleşme yerelleştirme sayısallaştırma görselleştirme
+belgelendirme standartlaştırma standartlaştırılmış yapılandırılmış belgelendirilmiş
+ölçeklendirilebilir değerlendirilebilir karşılaştırılabilir anlaşılabilir uygulanabilir
+yönetilebilir geliştirilebilir sürdürülebilir yenilenebilir dönüştürülebilir özelleştirilebilir
+kişiselleştirme kurumsallaşma bireyselleştirme demokratikleşme modernleşme sanayileşme kentleşme
+bilgisayarlaşma otomasyonlaştırma makineleşme hızlandırma yavaşlatma karmaşıklaştırma
+basitleştirme genelleştirme özelleştirme sınırlandırılmış kapsayıcılık dışlayıcılık çoğulculuk
+eşitlikçilik özgürlükçülük toplulukçuluk bireycilik dayanışmacılık yardımlaşma paylaşımcılık
+sorumlulukçuluk şeffaflık hesapverebilirlik katılımcılık temsiliyet meşruiyet egemenlik
+bağımsızlık tarafsızlık dokunulmazlık ayrıcalık yükümlülük zorunluluk gereklilik yeterlilik
+yetersizlik elverişlilik uygunluk tutarlılık tutarsızlık süreklilik süreksizlik belirsizlik
+kesinlik olasılık kaçınılmazlık öngörülemezlik hesaplanabilirlik karmaşıklık basitlik açıklık
+kapalılık genellik özgüllük benzerlik farklılık karşıtlık çelişki uyumsuzluk dengesizlik
+değişkenlik sabitlik esneklik katılık dayanıklılık kırılganlık sağlamlık hassasiyet duyarlılık
+duyarsızlık ilgililik aldırmazlık kayıtsızlık yetkinlik yetkisizlik sorumsuzluk
+anlaşılmazlık kavranılmazlık uygarlaşma çağdaşlaşma gelenekselleşme muhafazakârlık
+ilerlemecilik devrimcilik reformizm bürokratikleşme merkezileştirme ademimerkeziyetçilik
+sosyalleşme bireyselleşme yabancılaşma ötekileştirme özdeşleşme bütünleşme ayrışma kutuplaşma
+kentleşme göçmenleşme mevsimsellik sürdürülebilirlik verimlilik üretkenlik tüketicilik
+reklamcılık pazarlamacılık girişimcilik yatırımcılık ortaklıklar müteahhitlik taahhütname
+şartname protokol protokoller bürokrasi teknokrasi meritokrasi aristokrasi demokrasi
+otokontrol özdemetim özgüven özsaygı özyeterlilik özfarkındalık özdeğerlendirme
+`;
+
+const W_LITERARY = `
+hüzün yalnızlık melankoli sonsuzluk hülya mehtap şafak alacakaranlık kızıllık pus sis
+çisenti sağanak esinti yel bora kasırga gökkuşağı şimşek gürleme zerre katre damla serçe
+bülbül kırlangıç martı sığırcık kelebek arı vızıltı cıvıltı şırıltı uğultu fısıltı yankı
+sessizlik ıssızlık tenhalık gölge akşamüstü mevsim sonbahar ilkbahar kış yaz hasat başak
+tarla saban değirmen pınar çeşme kuyu kaynak vadi yamaç zirve uçurum kaya kumsal dalga köpük
+midye kabuk yosun sazlık bataklık çayır otlak kır bayır düzlük ovadaki bereket kuraklık
+kıtlık bolluk göçebe konargöçer atlı süvari mızrak kalkan zırh kılıç kın sadak yay ok
+kale sur burç hendek kuşatma fetih sultan padişah han hamam kervan kervansaray çarşı bedesten
+cami minare kubbe şadırvan medrese tekke dergâh türbe hazire mezarlık mezar taş sanduka
+türkü ağıt bozlak zeybek horon halay semah ney kaval bağlama cura saz tambur kanun ud
+divan gazel kaside mesnevi beyit dize uyak redif mısra dörtlük koşma semai varsağı
+efsane rivayet menkıbe masal tekerleme bilmece atasözü deyim mecaz kinaye teşbih istiare
+hasret gurbet sıla özlem vuslat ayrılık kavuşma hicran elem keder ıstırap ızdırap çile
+sükûn huzur dinginlik tedirginlik endişe telaş heyecan coşku sevinç kıvanç gurur onur
+şeref haysiyet itibar saygınlık alçakgönüllülük tevazu kibirden gururdan vakar ağırbaşlılık
+gönül kalp gönüldaş yâr yaren dost dostluk vefa sadakat ihanet gücenme küskünlük barışma
+`;
+
+const W_TECH = `
+algoritma veritabanı işlemci bellek derleyici yorumlayıcı arayüz protokol sunucu istemci
+yönlendirici anahtar şifreleme karma dizin sorgu kayıt tablo sütun satır değişken fonksiyon
+döngü koşul dizi nesne sınıf kalıtım kapsülleme soyutlama çokbiçimlilik sürüm dağıtım depo
+birleştirme test hata ayıklama eniyileme önbellek kuyruk yığın bağlantı eşzamanlılık paralellik
+süreç çekirdek sürücü donanım yazılım çerçeve kütüphane paket modül betik uçbirim kabuk
+derleme bağlayıcı hata ayıklayıcı profilleyici izleyici günlük yapılandırma ortam değişkenleri
+kimlik doğrulama yetkilendirme oturum çerez belirteç imza sertifika vekil güvenlik duvarı
+saldırı sızma güvenlik açığı yama yedekleme geri yükleme kurtarma sanallaştırma kapsayıcı
+bulut dağıtık mikroservis uç nokta istek yanıt yük başlık durum kodu yol parametre gövde
+dizgi sayı mantık kesir vektör matris olasılık istatistik regresyon sınıflandırma kümeleme
+sinir ağı öğrenme model eğitim doğrulama test kümesi öznitelik etiket tahmin çıkarım optimize
+`;
+
+function uniq(arr) {
+  const seen = new Set();
+  const out = [];
+  for (const w of arr) {
+    if (!w) continue;
+    if (seen.has(w)) continue;
+    seen.add(w);
+    out.push(w);
+  }
+  return out;
+}
+
+const LIST_CACHE = {};
+function getList(key) {
+  if (LIST_CACHE[key]) return LIST_CACHE[key];
+  let src;
+  if (key === "yaygin") src = W_COMMON + " " + W_COMMON2;
+  else if (key === "uzun") src = W_LONG;
+  else if (key === "edebi") src = W_LITERARY;
+  else if (key === "teknik") src = W_TECH;
+  else if (key === "yaygin2") src = W_COMMON2;
+  else src = W_COMMON + " " + W_COMMON2 + " " + W_LONG + " " + W_LITERARY + " " + W_TECH;
+  LIST_CACHE[key] = uniq(src.trim().split(/\s+/));
+  return LIST_CACHE[key];
+}
+
+/* ----------------------------- ayarlar ----------------------------- */
+const LS_SETTINGS = "barotype_settings_v1";
+const LS_HISTORY  = "barotype_history_v1";
+
+const DEFAULT_SETTINGS = {
+  mode: "time",
+  duration: 30,
+  wordCount: 25,
+  difficulty: "orta",
+  pool: "hepsi",
+  punctuation: false,
+  numbers: false,
+  caps: false,
+  backspace: "serbest",     // serbest | kelime | yasak
+  sound: false,
+  liveWpm: true,
+  caret: "cizgi",           // cizgi | bar | blok | alt
+  strictSpace: false,       // kelime biterken eksik harf varsa geçişi engelle
+  hideTimer: false,
+  fontSize: "normal",
+};
+
+function loadJSON(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw);
+    return parsed == null ? fallback : parsed;
+  } catch (e) { return fallback; }
+}
+function saveJSON(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+}
+
+let settings = Object.assign({}, DEFAULT_SETTINGS, loadJSON(LS_SETTINGS, {}));
+if (!["time", "words"].includes(settings.mode)) settings.mode = "time";
+
+function saveSettings() { saveJSON(LS_SETTINGS, settings); }
+
+/* ----------------------------- yardımcılar ----------------------------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const rnd = (n) => Math.floor(Math.random() * n);
+const pick = (a) => a[rnd(a.length)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const round = (v, d = 0) => {
+  const p = Math.pow(10, d);
+  return Math.round(v * p) / p;
+};
+const trUpper = (s) => s.toLocaleUpperCase("tr-TR");
+
+function makePool() {
+  const raw = getList(settings.pool === "hepsi" ? "hepsi" : settings.pool);
+  let pool = raw;
+
+  if (settings.difficulty === "kolay") {
+    pool = raw.filter(w => w.length <= 6);
+  } else if (settings.difficulty === "orta") {
+    pool = raw.filter(w => w.length >= 3 && w.length <= 8);
+  } else if (settings.difficulty === "zor") {
+    pool = raw.filter(w => w.length >= 7 && w.length <= 12);
+  } else if (settings.difficulty === "uzman") {
+    pool = raw.filter(w => w.length >= 9);
+  }
+  // filtre havuzu kuruttuysa filtresiz havuz, o da yoksa tümü
+  if (pool.length < 40) pool = raw.length >= 40 ? raw : getList("hepsi");
+  return pool;
+}
+
+function randomNumber() {
+  const mode = rnd(4);
+  if (mode === 0) return String(rnd(100));
+  if (mode === 1) return String(rnd(1000));
+  if (mode === 2) return String(rnd(10000));
+  return (rnd(100) + 1) + "." + rnd(100);
+}
+
+function decorate(raw) {
+  const out = [];
+  let sentenceStart = true;
+  const punctChars = [",", ".", ",", ".", ";", "!", "?"];
+  const wrapPairs = [["\"", "\""], ["(", ")"], ["'", "'"]];
+
+  for (const w of raw) {
+    let word = w;
+    if (settings.numbers && Math.random() < 0.10) {
+      word = randomNumber();
+      sentenceStart = false;
+      out.push(word);
+      continue;
+    }
+
+    if (settings.punctuation) {
+      const p = Math.random();
+      if (p < 0.14) {
+        word = word + ",";
+      } else if (p < 0.24) {
+        word = word + ".";
+      } else if (p < 0.28) {
+        word = word + "?";
+      } else if (p < 0.31) {
+        word = word + ";";
+      } else if (p < 0.34) {
+        const pair = pick(wrapPairs);
+        word = pair[0] + word + pair[1];
+      }
+    }
+
+    if (settings.caps && sentenceStart) {
+      word = trUpper(word.charAt(0)) + word.slice(1);
+      sentenceStart = false;
+    } else if (settings.caps) {
+      sentenceStart = false;
+    }
+
+    if (settings.punctuation && (word.endsWith(".") || word.endsWith("?") || word.endsWith("!"))) {
+      sentenceStart = true;
+    }
+
+    out.push(word);
+  }
+  return out;
+}
+
+function generateWords(n) {
+  const pool = makePool();
+  const raw = [];
+  for (let i = 0; i < n; i++) raw.push(pick(pool));
+  return decorate(raw);
+}
+
+/* ----------------------------- ses ----------------------------- */
+let audioCtx = null;
+function beep(freq, dur, type, vol) {
+  if (!settings.sound) return;
+  try {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      audioCtx = new AC();
+    }
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = type || "square";
+    o.frequency.value = freq || 170;
+    g.gain.value = vol == null ? 0.035 : vol;
+    g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + (dur || 0.06));
+    o.connect(g);
+    g.connect(audioCtx.destination);
+    o.start();
+    o.stop(audioCtx.currentTime + (dur || 0.06));
+  } catch (e) { /* ses yoksa sus */ }
+}
+
+/* ----------------------------- durum ----------------------------- */
+const state = {
+  words: [],
+  typed: [],
+  wordIndex: 0,
+  finished: false,
+  started: false,
+  startTime: 0,
+  endTime: 0,
+  keystrokes: 0,
+  correctKs: 0,
+  wrongKs: 0,
+  keyErrors: {},     // beklenen harf -> hata sayısı
+  keyTotal: {},      // beklenen harf -> toplam deneme
+  confusion: {},     // "beklenen>yazılan" -> sayı
+  charStats: {},     // harf -> {ok, bad}
+  timeline: [],
+  wordLog: [],       // {word, ms, correct}
+  wordStartTime: 0,
+  lastTick: 0,
+  scrollY: 0,
+  lastKeyAt: 0,
+  errEvents: [],     // her saniyeye hata sayısı
+  secondErrors: 0,
+};
+
+/* ----------------------------- DOM refs ----------------------------- */
+const wordsEl   = $("#words");
+const wrapEl    = $("#wordsWrap");
+const caretEl   = $("#caret");
+const hintEl    = $("#focusHint");
+const inputEl   = $("#hiddenInput");
+const viewTest  = $("#view-test");
+const viewRes   = $("#view-result");
+const viewHist  = $("#view-history");
+const settingsMask = $("#settingsMask");
+const toastEl   = $("#toast");
+
+const stTimer = $("#stTimer");
+const stTimerLabel = $("#stTimerLabel");
+const stWpm  = $("#stWpm");
+const stAcc  = $("#stAcc");
+const stErr  = $("#stErr");
+const stWords = $("#stWords");
+
+/* ----------------------------- render ----------------------------- */
+let wordEls = [];
+
+function buildWordEl(i) {
+  const w = state.words[i];
+  const t = state.typed[i] || "";
+  const div = document.createElement("div");
+  div.className = "word";
+  div.dataset.i = i;
+
+  const len = Math.max(w.length, t.length);
+  for (let j = 0; j < len; j++) {
+    const sp = document.createElement("span");
+    sp.className = "ch";
+    const real = j < w.length ? w[j] : null;
+    const typedCh = j < t.length ? t[j] : null;
+
+    if (real === null) {
+      sp.textContent = typedCh;
+      sp.classList.add("extra");
+    } else {
+      sp.textContent = real === " " ? "\u00a0" : real;
+      if (typedCh !== null) {
+        sp.classList.add(typedCh === real ? "ok" : "bad");
+      } else if (i === state.wordIndex && j === t.length) {
+        sp.classList.add("active");
+      } else if (i < state.wordIndex) {
+        sp.classList.add("missed");
+      }
+    }
+    div.appendChild(sp);
+  }
+
+  if (i === state.wordIndex) {
+    const filler = document.createElement("span");
+    filler.className = "caretpos";
+    div.appendChild(filler);
+  }
+  return div;
+}
+
+function rebuildWords() {
+  wordsEl.innerHTML = "";
+  wordsEl.appendChild(caretEl);
+  wordEls = state.words.map((_, i) => {
+    const el = buildWordEl(i);
+    wordsEl.appendChild(el);
+    return el;
+  });
+  state.scrollY = 0;
+  wordsEl.style.transform = "translateY(0px)";
+  positionCaret();
+}
+
+function updateWord(i) {
+  if (!state.words[i]) return;
+  if (!wordEls[i]) {
+    const el = buildWordEl(i);
+    wordsEl.appendChild(el);
+    wordEls[i] = el;
+    return;
+  }
+  const fresh = buildWordEl(i);
+  wordEls[i].replaceWith(fresh);
+  wordEls[i] = fresh;
+}
+
+function getCaretTarget() {
+  const el = wordEls[state.wordIndex];
+  if (!el) return null;
+  const t = state.typed[state.wordIndex] || "";
+  if (t.length < state.words[state.wordIndex].length) {
+    return el.children[t.length] || el.querySelector(".caretpos");
+  }
+  return el.querySelector(".caretpos");
+}
+
+function positionCaret() {
+  const t = getCaretTarget();
+  if (!t) { caretEl.style.opacity = "0"; return; }
+  caretEl.style.opacity = "";
+  const cs = getComputedStyle(wordsEl);
+  const lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 2;
+  let left = t.offsetLeft;
+  let top = t.offsetTop;
+  let height = t.offsetHeight || lh;
+
+  if (t.classList.contains("caretpos")) {
+    height = lh * 0.82;
+    top = t.offsetTop + (lh - height) / 2;
+  }
+
+  caretEl.style.left = left + "px";
+  caretEl.style.top = top + "px";
+  caretEl.style.height = height + "px";
+
+  // kaydırma
+  const wrapH = wrapEl.clientHeight;
+  const lineH = lh;
+  const margin = lineH * 0.35;
+  if (top > state.scrollY + wrapH - lineH) {
+    state.scrollY = top - wrapH + lineH;
+  } else if (top < state.scrollY) {
+    state.scrollY = Math.max(0, top - lineH * 0.5);
+  }
+  wordsEl.style.transform = "translateY(" + (-state.scrollY) + "px)";
+
+  caretEl.classList.toggle("blink", !state.started || (performance.now() - state.lastKeyAt > 700));
+}
+
+/* ----------------------------- test akışı ----------------------------- */
+function resetTest(keepWords) {
+  state.words = keepWords ? state.words : generateWords(initialWordCount());
+  state.typed = state.words.map(() => "");
+  state.wordIndex = 0;
+  state.finished = false;
+  state.started = false;
+  state.startTime = 0;
+  state.endTime = 0;
+  state.keystrokes = 0;
+  state.correctKs = 0;
+  state.wrongKs = 0;
+  state.keyErrors = {};
+  state.keyTotal = {};
+  state.confusion = {};
+  state.charStats = {};
+  state.timeline = [];
+  state.wordLog = [];
+  state.wordStartTime = 0;
+  state.lastTick = 0;
+  state.scrollY = 0;
+  state.errEvents = [];
+  state.secondErrors = 0;
+  state.lastKeyAt = 0;
+
+  viewRes.hidden = true;
+  viewHist.hidden = true;
+  viewTest.hidden = false;
+  inputEl.value = "";
+
+  rebuildWords();
+  updateStatsBar();
+  hintEl.classList.remove("hide");
+  caretEl.style.transition = "none";
+  positionCaret();
+  requestAnimationFrame(() => { caretEl.style.transition = ""; });
+  focusInput();
+}
+
+function initialWordCount() {
+  if (settings.mode === "words") return settings.wordCount;
+  const dur = settings.duration;
+  return clamp(Math.round(dur * 3.6), 40, 320);
+}
+
+function focusInput() {
+  try { inputEl.focus({ preventScroll: true }); } catch (e) { inputEl.focus(); }
+}
+
+function displayTimerValue() {
+  if (settings.mode === "words") return String(state.words.length - state.wordIndex);
+  if (!state.started) return String(settings.duration);
+  const elapsed = (performance.now() - state.startTime) / 1000;
+  const left = Math.max(0, settings.duration - elapsed);
+  return String(Math.ceil(left));
+}
+
+function updateStatsBar() {
+  stTimer.textContent = displayTimerValue();
+  stTimerLabel.textContent = settings.mode === "words" ? "kelime kaldı" : "saniye";
+
+  const elapsedMin = state.started ? (performance.now() - state.startTime) / 60000 : 0;
+  const wpm = elapsedMin > 0 ? (state.correctKs / 5) / elapsedMin : 0;
+  const acc = state.keystrokes > 0 ? (state.correctKs / state.keystrokes) * 100 : 100;
+  const errs = state.wrongKs;
+
+  stWpm.textContent = Math.round(wpm);
+  stAcc.textContent = acc.toFixed(acc >= 99.95 ? 0 : 1).replace(/\.0$/, "");
+  stErr.textContent = errs;
+  stWords.textContent = Math.max(0, state.wordIndex);
+
+  $("#wpmBox").classList.toggle("dim", !state.started || !settings.liveWpm);
+  $("#accBox").classList.toggle("dim", !state.started);
+  $("#errBox").classList.toggle("dim", !state.started);
+  $("#stTimer").style.color = (settings.mode === "time" && state.started &&
+      (settings.duration - (performance.now() - state.startTime) / 1000) <= 5) ? "var(--bad)" : "";
+
+  if (settings.hideTimer && state.started && settings.mode === "time") {
+    stTimer.textContent = "••";
+  }
+}
+
+function startIfNeeded() {
+  if (state.started) return;
+  state.started = true;
+  state.startTime = performance.now();
+  state.wordStartTime = state.startTime;
+  state.lastTick = state.startTime;
+  hintEl.classList.add("hide");
+  caretEl.classList.remove("blink");
+  tickLoop();
+}
+
+/* ----------------------------- girdi ----------------------------- */
+function recordError(expected, typedCh, i, j) {
+  if (expected != null) {
+    state.keyErrors[expected] = (state.keyErrors[expected] || 0) + 1;
+  }
+  if (expected != null) {
+    const key = expected + ">" + typedCh;
+    state.confusion[key] = (state.confusion[key] || 0) + 1;
+    const cs = state.charStats[expected] || (state.charStats[expected] = { ok: 0, bad: 0 });
+    cs.bad++;
+  }
+  state.secondErrors++;
+}
+
+function recordHit(expected) {
+  if (expected == null) return;
+  state.keyTotal[expected] = (state.keyTotal[expected] || 0) + 1;
+  const cs = state.charStats[expected] || (state.charStats[expected] = { ok: 0, bad: 0 });
+  cs.ok++;
+}
+
+function finishWord(correct) {
+  const now = performance.now();
+  const dur = state.wordStartTime ? now - state.wordStartTime : 0;
+  state.wordLog.push({
+    word: state.words[state.wordIndex],
+    ms: dur,
+    correct: correct,
+    letters: state.words[state.wordIndex].length,
+  });
+  state.wordStartTime = now;
+}
+
+function handleChar(ch) {
+  if (state.finished) return;
+  if (!state.started) {
+    if (ch === " " && !settings.strictSpace) {
+      // başta boşluk yoksay
+      return;
+    }
+    startIfNeeded();
+  }
+  state.lastKeyAt = performance.now();
+
+  if (ch === " ") {
+    handleSpace();
+    return;
+  }
+
+  const wi = state.wordIndex;
+  const w = state.words[wi];
+  const t = state.typed[wi];
+
+  state.keystrokes++;
+  const expected = t.length < w.length ? w[t.length] : null;
+
+  if (t.length >= w.length) {
+    // fazla karakter
+    state.typed[wi] = t + ch;
+    state.wrongKs++;
+    recordError(null, ch, wi, t.length);
+    updateWord(wi);
+    positionCaret();
+    updateStatsBar();
+    return;
+  }
+
+  state.typed[wi] = t + ch;
+  if (ch === expected) {
+    state.correctKs++;
+    recordHit(expected);
+    const need = w.slice(0, state.typed[wi].length);
+    if (state.typed[wi] === need) {
+      // kontrol: kelimenin tamamı doğru yazıldıysa son kelime ise bitir
+    }
+  } else {
+    state.wrongKs++;
+    recordError(expected, ch, wi, t.length);
+    beep(150, 0.05, "square", 0.03);
+  }
+
+  updateWord(wi);
+  positionCaret();
+  updateStatsBar();
+
+  // kelime modunda son kelimeyi doğru bitirince otomatik bitir
+  if (settings.mode === "words" && state.typed[wi] === w) {
+    if (wi >= state.words.length - 1) {
+      finishWord(true);
+      endTest();
+      return;
+    }
+  }
+
+  // kelime modunda son kelimeyi yazarken uzunluk tamamsa
+  if (settings.mode === "words" && wi === state.words.length - 1 && state.typed[wi].length >= w.length) {
+    if (state.typed[wi] === w) {
+      finishWord(true);
+      endTest();
+      return;
+    }
+  }
+}
+
+function handleSpace() {
+  if (state.finished) return;
+  const wi = state.wordIndex;
+  const t = state.typed[wi] || "";
+  if (t.length === 0) return;
+
+  const w = state.words[wi];
+  const correct = t === w;
+
+  if (settings.strictSpace && !correct && t.length < w.length) {
+    // eksik harf: geçişi engelle (opsiyonel sıkı mod)
+    return;
+  }
+
+  state.keystrokes++;
+  if (correct) {
+    state.correctKs++;
+    recordHit(" ");
+  } else {
+    state.wrongKs++;
+    recordError(" ", " ", wi, t.length);
+  }
+
+  finishWord(correct);
+
+  const oldW = wi;
+  state.wordIndex++;
+  updateWord(oldW);
+
+  if (settings.mode === "time") {
+    if (state.wordIndex > state.words.length - 25) extendWords(40);
+  } else if (state.wordIndex >= state.words.length) {
+    endTest();
+    return;
+  }
+
+  state.typed[state.wordIndex] = state.typed[state.wordIndex] || "";
+  updateWord(state.wordIndex);
+
+  positionCaret();
+  updateStatsBar();
+}
+
+function extendWords(n) {
+  const more = generateWords(n);
+  const start = state.words.length;
+  state.words = state.words.concat(more);
+  for (let i = 0; i < more.length; i++) state.typed[start + i] = "";
+  for (let i = 0; i < more.length; i++) {
+    const el = buildWordEl(start + i);
+    wordsEl.appendChild(el);
+    wordEls[start + i] = el;
+  }
+}
+
+function handleBackspace(whole) {
+  if (state.finished) return;
+  if (settings.backspace === "yasak") return;
+
+  const wi = state.wordIndex;
+  let t = state.typed[wi] || "";
+
+  if (t.length === 0) {
+    if (settings.backspace === "serbest" && wi > 0) {
+      // önceki kelimeye dön
+      const prev = wi - 1;
+      if (state.typed[prev] === state.words[prev]) return; // doğruysa dokunma
+      state.wordIndex = prev;
+      updateWord(wi);
+      updateWord(prev);
+      const pt = state.typed[prev];
+      state.typed[prev] = whole ? "" : pt.slice(0, -1);
+      updateWord(prev);
+      positionCaret();
+      updateStatsBar();
+    }
+    return;
+  }
+
+  state.typed[wi] = whole ? "" : t.slice(0, -1);
+  updateWord(wi);
+  positionCaret();
+  updateStatsBar();
+}
+
+// Tarayıcı sayfa yenilendiğinde gizli alanın değerini geri yükleyip
+// input olayı gönderebiliyor. Gerçek bir tuş basımı görülmeden gelen
+// girdi yok sayılır; aksi halde test kendiliğinden harf alır.
+let inputArmed = false;
+
+function onInput() {
+  if (!inputArmed) { inputEl.value = ""; return; }
+  if (state.finished) { inputEl.value = ""; return; }
+  const val = inputEl.value;
+  inputEl.value = "";
+  if (!val) return;
+  for (const ch of val) {
+    if (ch === "\n" || ch === "\r") continue;
+    handleChar(ch);
+    if (state.finished) break;
+  }
+}
+
+inputEl.addEventListener("input", onInput);
+inputEl.addEventListener("beforeinput", () => { inputArmed = true; });
+inputEl.addEventListener("compositionstart", () => { inputArmed = true; });
+inputEl.addEventListener("blur", () => { inputArmed = false; });
+inputEl.addEventListener("keydown", (e) => {
+  inputArmed = true;
+  const k = e.key;
+  if (e.isComposing || e.keyCode === 229) return;
+
+  if (k === "Backspace") {
+    e.preventDefault();
+    handleBackspace(e.ctrlKey || e.altKey || e.metaKey);
+    return;
+  }
+  if (k === "Enter") {
+    e.preventDefault();
+    if (settings.mode === "time") handleSpace();
+    return;
+  }
+  if (k === "Tab" || k === "Escape") return; // belge dinleyicisi hallediyor
+
+  // kısayol tuşları girdi sayılmaz (AltGr hariç)
+  if (e.ctrlKey || e.altKey || e.metaKey) {
+    if (!(e.getModifierState && e.getModifierState("AltGraph"))) return;
+  }
+  if (k.length === 1) {
+    e.preventDefault();
+    handleChar(k);
+  }
+});
+
+document.addEventListener("keydown", (e) => {
+  if (!settingsMask.hidden) {
+    if (e.key === "Escape") { closePanels(); }
+    return;
+  }
+  if (e.key === "Escape") {
+    if (!viewRes.hidden || !viewHist.hidden) { resetTest(); }
+    else resetTest();
+    e.preventDefault();
+    return;
+  }
+  if (e.key === "Tab") {
+    e.preventDefault();
+    resetTest();
+    return;
+  }
+  if (document.activeElement !== inputEl) {
+    // görünür bir şey yazıldıysa odağı al
+    if (e.key.length === 1 || e.key === "Backspace") focusInput();
+  }
+});
+
+$("#typingArea").addEventListener("mousedown", (e) => {
+  e.preventDefault();
+  focusInput();
+});
+document.addEventListener("click", (e) => {
+  if (e.target.closest("button") || e.target.closest("select") || e.target.closest("input")) return;
+  if (!settingsMask.hidden) return;
+  focusInput();
+});
+
+/* ----------------------------- zamanlayıcı ----------------------------- */
+let rafId = null;
+
+function tickLoop() {
+  if (rafId) cancelAnimationFrame(rafId);
+  const step = () => {
+    if (!state.started || state.finished) { rafId = null; return; }
+
+    const now = performance.now();
+    const elapsed = (now - state.startTime) / 1000;
+
+    // saniyelik zaman çizelgesi
+    if (now - state.lastTick >= 1000) {
+      const min = (now - state.startTime) / 60000;
+      const netWpm = min > 0 ? (state.correctKs / 5) / min : 0;
+      const rawWpm = min > 0 ? (state.keystrokes / 5) / min : 0;
+      state.timeline.push({
+        t: Math.round(elapsed),
+        wpm: Math.max(0, round(netWpm, 1)),
+        raw: Math.max(0, round(rawWpm, 1)),
+        errors: state.secondErrors,
+      });
+      state.errEvents.push(state.secondErrors);
+      state.secondErrors = 0;
+      state.lastTick = now;
+    }
+
+    if (settings.mode === "time") {
+      if (elapsed >= settings.duration + 0.05) {
+        endTest();
+        return;
+      }
+    }
+
+    stTimer.textContent = displayTimerValue();
+    if (state.started && settings.liveWpm) {
+      const min = elapsed / 60;
+      stWpm.textContent = Math.round(min > 0 ? (state.correctKs / 5) / min : 0);
+      stAcc.textContent = (state.keystrokes ? (state.correctKs / state.keystrokes * 100) : 100).toFixed(1).replace(/\.0$/, "");
+      stErr.textContent = state.wrongKs;
+    }
+    rafId = requestAnimationFrame(step);
+  };
+  rafId = requestAnimationFrame(step);
+}
+
+/* ----------------------------- bitiş & analiz ----------------------------- */
+function endTest() {
+  if (state.finished) return;
+  state.finished = true;
+  state.endTime = performance.now();
+  if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+
+  // son saniyeyi ekle
+  const elapsed = Math.max(0.001, (state.endTime - state.startTime) / 1000);
+  const timeline = state.timeline.slice();
+  if (timeline.length === 0 || timeline[timeline.length - 1].t < Math.floor(elapsed)) {
+    const min = elapsed / 60;
+    timeline.push({
+      t: Math.max(1, Math.round(elapsed)),
+      wpm: round((state.correctKs / 5) / min, 1),
+      raw: round((state.keystrokes / 5) / min, 1),
+      errors: state.secondErrors,
+    });
+  }
+
+  const r = computeResults(elapsed, timeline);
+  saveToHistory(r);
+  showResult(r);
+}
+
+function computeResults(elapsed, timeline) {
+  const minutes = elapsed / 60;
+  let correctChars = 0, wrongChars = 0, extraChars = 0, missedChars = 0;
+  let correctWords = 0, wrongWords = 0, totalWords = 0;
+
+  const lastIdx = Math.min(state.words.length - 1, state.wordIndex);
+  for (let i = 0; i <= lastIdx; i++) {
+    const w = state.words[i];
+    const t = state.typed[i] || "";
+    // hiç dokunulmamış kelime sayılmaz
+    if (i === state.wordIndex && t.length === 0) continue;
+    totalWords++;
+    let ok = true;
+    const maxLen = Math.max(w.length, t.length);
+    for (let j = 0; j < maxLen; j++) {
+      if (j < w.length && j < t.length) {
+        if (w[j] === t[j]) correctChars++;
+        else { wrongChars++; ok = false; }
+      } else if (j < w.length) {
+        missedChars++; ok = false;
+      } else {
+        extraChars++; ok = false;
+      }
+    }
+    if (ok) correctWords++; else wrongWords++;
+  }
+
+  const rawWpm = minutes > 0 ? (correctChars + wrongChars + extraChars + state.wordIndex) / 5 / minutes : 0;
+  const netWpm = minutes > 0 ? (correctChars + correctWords) / 5 / minutes : 0;
+  const kpm = minutes > 0 ? state.keystrokes / minutes : 0;
+
+  const accuracy = state.keystrokes > 0 ? (state.correctKs / state.keystrokes) * 100 : 100;
+  const errorRate = totalWords > 0 ? (wrongWords / totalWords) * 100 : 0;
+  const charErrorRate = (correctChars + wrongChars + extraChars + missedChars) > 0
+    ? ((wrongChars + extraChars + missedChars) / (correctChars + wrongChars + extraChars + missedChars)) * 100 : 0;
+
+  // tutarlılık
+  let consistency = 0;
+  if (timeline.length > 1) {
+    const vals = timeline.map(x => x.wpm).filter(v => v > 0);
+    if (vals.length > 1) {
+      const mean = vals.reduce((a, b) => a + b, 0) / vals.length;
+      const varr = vals.reduce((a, b) => a + (b - mean) * (b - mean), 0) / vals.length;
+      const sd = Math.sqrt(varr);
+      consistency = mean > 0 ? clamp(100 - (sd / mean) * 100, 0, 100) : 0;
+    }
+  }
+
+  // en yavaş kelimeler
+  const slow = state.wordLog
+    .filter(w => w.ms > 250 && w.letters > 0)
+    .map(w => ({ word: w.word, ms: w.ms, msPerChar: w.ms / w.letters, correct: w.correct }))
+    .sort((a, b) => b.msPerChar - a.msPerChar)
+    .slice(0, 8);
+
+  // karıştırılan harfler
+  const conf = Object.entries(state.confusion)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 10)
+    .map(([k, v]) => {
+      const [a, b] = k.split(">");
+      return { from: a === " " ? "boşluk" : a, to: b === " " ? "boşluk" : b, n: v };
+    });
+
+  // en çok hata yapılan tuşlar
+  const badKeys = Object.entries(state.keyErrors)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 10)
+    .map(([k, v]) => ({ key: k, n: v }));
+
+  return {
+    elapsed,
+    rawWpm, netWpm, kpm,
+    correctChars, wrongChars, extraChars, missedChars,
+    correctWords, wrongWords, totalWords,
+    accuracy, errorRate, charErrorRate, consistency,
+    keystrokes: state.keystrokes,
+    correctKs: state.correctKs,
+    wrongKs: state.wrongKs,
+    timeline,
+    slow, conf, badKeys,
+    keyErrors: state.keyErrors,
+    keyTotal: state.keyTotal,
+    settings: Object.assign({}, settings),
+    date: Date.now(),
+  };
+}
+
+/* ----------------------------- sonuç ekranı ----------------------------- */
+function fmt(n, d = 0) {
+  if (!isFinite(n)) return "0";
+  return n.toLocaleString("tr-TR", { minimumFractionDigits: d, maximumFractionDigits: d });
+}
+
+function showResult(r) {
+  window.__lastResult = r;
+  viewTest.hidden = true;
+  viewHist.hidden = true;
+  viewRes.hidden = false;
+
+  const isPB = isPersonalBest(r);
+
+  const confHtml = r.conf.length
+    ? r.conf.map(c => `<span class="chip"><b>${esc(c.from)}</b><span class="arrow">→</span><b>${esc(c.to)}</b><small>${c.n}×</small></span>`).join("")
+    : `<span class="empty">tebrikler, harf karıştırması yok</span>`;
+
+  const badKeysHtml = r.badKeys.length
+    ? r.badKeys.map(k => `<span class="chip"><b>${esc(k.key === " " ? "boşluk" : k.key)}</b><small>${k.n} hata</small></span>`).join("")
+    : `<span class="empty">hata yok — temiz iş</span>`;
+
+  const slowHtml = r.slow.length
+    ? r.slow.map(w => `<div class="rowitem"><span class="w">${esc(w.word)}</span><span class="meta">${Math.round(w.ms)} ms · ${Math.round(w.msPerChar)} ms/harf ${w.correct ? "" : "· hatalı"}</span></div>`).join("")
+    : `<div class="empty">yeterli veri yok</div>`;
+
+  viewRes.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <div class="bigstats">
+        <div class="bigstat"><span class="l">kelime / dk</span><span class="v">${fmt(Math.round(r.netWpm))}</span></div>
+        <div class="bigstat"><span class="l">vuruş / dk</span><span class="v">${fmt(Math.round(r.kpm))}</span></div>
+        <div class="bigstat"><span class="l">doğruluk</span><span class="v">${fmt(r.accuracy, 1)}<small>%</small></span></div>
+        <div class="bigstat"><span class="l">tutarlılık</span><span class="v">${fmt(Math.round(r.consistency))}<small>%</small></span></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
+        ${isPB ? `<div class="chip" style="border-color:var(--acc-dim);color:var(--acc)">★ yeni kişisel rekor</div>` : ""}
+        <div style="display:flex;gap:8px">
+          <button class="btn acc" id="againBtn">↻ tekrar</button>
+          <button class="btn" id="histBtn">▤ geçmiş</button>
+          <button class="btn ghost" id="copyBtn">kopyala</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h3>boşluk hesabı · katılım</h3>
+        <div class="kv"><span class="k">dakika başına kelime (dbk)</span><span class="v good">${fmt(Math.round(r.netWpm))}</span></div>
+        <div class="kv"><span class="k">ham kelime hızı</span><span class="v">${fmt(Math.round(r.rawWpm))}</span></div>
+        <div class="kv"><span class="k">toplam yazılan kelime</span><span class="v">${fmt(r.totalWords)}</span></div>
+        <div class="kv"><span class="k">doğru yazılan kelime</span><span class="v good">${fmt(r.correctWords)}</span></div>
+        <div class="kv"><span class="k">yanlış yazılan kelime</span><span class="v bad">${fmt(r.wrongWords)}</span></div>
+        <div class="kv"><span class="k">kelime hata oranı</span><span class="v ${r.errorRate > 10 ? "bad" : "warn"}">% ${fmt(r.errorRate, 1)}</span></div>
+        <div class="kv"><span class="k">doğru / toplam tuş</span><span class="v">${fmt(r.correctKs)} / ${fmt(r.keystrokes)}</span></div>
+        <div class="kv"><span class="k">dakika başına vuruş (dbv)</span><span class="v">${fmt(Math.round(r.kpm))}</span></div>
+      </div>
+
+      <div class="card">
+        <h3>vuruş hesabı · şampiyona</h3>
+        <div class="kv"><span class="k">toplam tuş vuruşu</span><span class="v">${fmt(r.keystrokes)}</span></div>
+        <div class="kv"><span class="k">doğru karakter</span><span class="v good">${fmt(r.correctChars)}</span></div>
+        <div class="kv"><span class="k">yanlış karakter</span><span class="v bad">${fmt(r.wrongChars)}</span></div>
+        <div class="kv"><span class="k">eksik karakter</span><span class="v bad">${fmt(r.missedChars)}</span></div>
+        <div class="kv"><span class="k">fazla karakter</span><span class="v warn">${fmt(r.extraChars)}</span></div>
+        <div class="kv"><span class="k">hata sayısı</span><span class="v bad">${fmt(r.wrongKs)}</span></div>
+        <div class="kv"><span class="k">karakter hata oranı</span><span class="v ${r.charErrorRate > 5 ? "bad" : "warn"}">% ${fmt(r.charErrorRate, 2)}</span></div>
+        <div class="kv"><span class="k">test süresi</span><span class="v">${fmt(r.elapsed, 1)} sn</span></div>
+      </div>
+    </div>
+
+    <div class="grid-1">
+      <div class="card">
+        <h3>hız grafiği · saniye bazında</h3>
+        <canvas id="chart"></canvas>
+        <div class="kb-legend" style="margin-top:10px">
+          <span style="color:var(--acc)">— net kelime/dk</span>
+          <span style="color:#4a5560">— ham hız</span>
+          <span style="color:var(--bad)">• hatalar</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-1">
+      <div class="card">
+        <h3>klavye ısı haritası · hatalar</h3>
+        <div class="kb" id="kbHeat"></div>
+        <div class="kb-legend">
+          <span>az hata</span><span class="grad"></span><span>çok hata</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h3>en çok hata yapılan tuşlar</h3>
+        <div class="chips">${badKeysHtml}</div>
+      </div>
+      <div class="card">
+        <h3>karıştırılan harfler</h3>
+        <div class="chips">${confHtml}</div>
+      </div>
+    </div>
+
+    <div class="grid-1">
+      <div class="card">
+        <h3>en çok zorlandığın kelimeler</h3>
+        <div class="rowlist">${slowHtml}</div>
+      </div>
+    </div>
+  `;
+
+  drawChart($("#chart"), r.timeline);
+  drawKeyboard($("#kbHeat"), r.keyErrors, r.keyTotal);
+
+  $("#againBtn").addEventListener("click", () => resetTest());
+  $("#histBtn").addEventListener("click", () => openPanel("history"));
+  $("#copyBtn").addEventListener("click", () => {
+    const txt = `Baro-Type — ${Math.round(settings.duration)}s · ` +
+      `${Math.round(r.netWpm)} kelime/dk · %${r.accuracy.toFixed(1)} doğruluk · ` +
+      `${Math.round(r.kpm)} vuruş/dk · ${Math.round(r.consistency)}% tutarlılık`;
+    navigator.clipboard.writeText(txt).then(() => toast("sonuç kopyalandı")).catch(() => toast("kopyalanamadı"));
+  });
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+/* ----------------------------- grafik ----------------------------- */
+function drawChart(canvas, timeline) {
+  if (!canvas) return;
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  const W = Math.max(320, rect.width);
+  const H = Math.max(140, rect.height || 220);
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+
+  const pad = { l: 44, r: 14, t: 14, b: 24 };
+  const cw = W - pad.l - pad.r;
+  const ch = H - pad.t - pad.b;
+
+  const pts = timeline.length ? timeline : [{ t: 1, wpm: 0, raw: 0, errors: 0 }];
+  const maxY = Math.max(20, ...pts.map(p => Math.max(p.wpm, p.raw))) * 1.12;
+  const maxT = Math.max(...pts.map(p => p.t));
+
+  const x = t => pad.l + (maxT > 0 ? (t / maxT) * cw : 0);
+  const y = v => pad.t + ch - (v / maxY) * ch;
+
+  // ızgara
+  ctx.strokeStyle = "rgba(36,48,56,.9)";
+  ctx.fillStyle = "#55636d";
+  ctx.font = "10px ui-monospace, monospace";
+  ctx.lineWidth = 1;
+  const rows = 4;
+  for (let i = 0; i <= rows; i++) {
+    const v = (maxY / rows) * i;
+    const yy = y(v);
+    ctx.beginPath();
+    ctx.moveTo(pad.l, yy);
+    ctx.lineTo(W - pad.r, yy);
+    ctx.stroke();
+    ctx.textAlign = "right";
+    ctx.fillText(String(Math.round(v)), pad.l - 8, yy + 3.5);
+  }
+  // x ekseni
+  ctx.textAlign = "center";
+  const steps = Math.min(6, Math.max(2, pts.length));
+  for (let i = 0; i <= steps; i++) {
+    const t = (maxT / steps) * i;
+    const lx = clamp(x(t), pad.l + 10, W - pad.r - 6);
+    ctx.fillText(Math.round(t) + "s", lx, H - 8);
+  }
+
+  // hatalar
+  let errT = 0;
+  ctx.fillStyle = "rgba(255,92,92,.85)";
+  pts.forEach(p => {
+    errT += 1;
+    if (p.errors > 0) {
+      for (let k = 0; k < Math.min(p.errors, 8); k++) {
+        ctx.beginPath();
+        ctx.arc(x(p.t), pad.t + ch + 4 + (k % 2) * 4, 1.7, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  });
+
+  // ham çizgi
+  ctx.beginPath();
+  pts.forEach((p, i) => { const px = x(p.t), py = y(p.raw); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); });
+  ctx.strokeStyle = "#4a5560";
+  ctx.lineWidth = 1.6;
+  ctx.setLineDash([4, 4]);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // net çizgi + dolgu
+  const grad = ctx.createLinearGradient(0, pad.t, 0, pad.t + ch);
+  grad.addColorStop(0, "rgba(126,231,135,.28)");
+  grad.addColorStop(1, "rgba(126,231,135,0)");
+  ctx.beginPath();
+  ctx.moveTo(x(pts[0].t), y(pts[0].wpm));
+  pts.forEach(p => ctx.lineTo(x(p.t), y(p.wpm)));
+  ctx.lineTo(x(pts[pts.length - 1].t), pad.t + ch);
+  ctx.lineTo(x(pts[0].t), pad.t + ch);
+  ctx.closePath();
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  ctx.beginPath();
+  pts.forEach((p, i) => { const px = x(p.t), py = y(p.wpm); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); });
+  ctx.strokeStyle = "#7ee787";
+  ctx.lineWidth = 2.2;
+  ctx.lineJoin = "round";
+  ctx.stroke();
+
+  // noktalar
+  ctx.fillStyle = "#7ee787";
+  pts.forEach(p => {
+    ctx.beginPath();
+    ctx.arc(x(p.t), y(p.wpm), 2.4, 0, Math.PI * 2);
+    ctx.fill();
+  });
+}
+
+/* ----------------------------- klavye ----------------------------- */
+const KB_LAYOUT = [
+  [{ l: '"', w: 1 }, { l: "1" }, { l: "2" }, { l: "3" }, { l: "4" }, { l: "5" }, { l: "6" }, { l: "7" }, { l: "8" }, { l: "9" }, { l: "0" }, { l: "*" }, { l: "-" }],
+  [{ l: "q" }, { l: "w" }, { l: "e" }, { l: "r" }, { l: "t" }, { l: "y" }, { l: "u" }, { l: "ı" }, { l: "o" }, { l: "p" }, { l: "ğ" }, { l: "ü" }],
+  [{ l: "a" }, { l: "s" }, { l: "d" }, { l: "f" }, { l: "g" }, { l: "h" }, { l: "j" }, { l: "k" }, { l: "l" }, { l: "ş" }, { l: "i" }, { l: "," }],
+  [{ l: "<", w: 1.5 }, { l: "z" }, { l: "x" }, { l: "c" }, { l: "v" }, { l: "b" }, { l: "n" }, { l: "m" }, { l: "ö" }, { l: "ç" }, { l: "." }, { l: ":" }],
+];
+
+function heatColor(ratio) {
+  // 0 -> koyu, 1 -> kırmızı
+  const stops = [
+    [0.00, [26, 35, 41]],
+    [0.20, [45, 74, 53]],
+    [0.40, [63, 140, 82]],
+    [0.58, [126, 231, 135]],
+    [0.72, [255, 209, 102]],
+    [0.86, [255, 157, 92]],
+    [1.00, [255, 92, 92]],
+  ];
+  const r = clamp(ratio, 0, 1);
+  let a = stops[0], b = stops[stops.length - 1];
+  for (let i = 0; i < stops.length - 1; i++) {
+    if (r >= stops[i][0] && r <= stops[i + 1][0]) { a = stops[i]; b = stops[i + 1]; break; }
+  }
+  const t = (r - a[0]) / Math.max(0.0001, b[0] - a[0]);
+  const c = a[1].map((v, i) => Math.round(v + (b[1][i] - v) * t));
+  return "rgb(" + c.join(",") + ")";
+}
+
+function drawKeyboard(host, keyErrors, keyTotal) {
+  if (!host) return;
+  host.innerHTML = "";
+  const maxErr = Math.max(1, ...Object.values(keyErrors || {}));
+
+  KB_LAYOUT.forEach(row => {
+    const rowEl = document.createElement("div");
+    rowEl.className = "kb-row";
+    row.forEach(k => {
+      const el = document.createElement("div");
+      el.className = "key" + (k.w ? " w1-5" : "");
+      el.textContent = k.l === " " ? "" : k.l;
+      const e = (keyErrors || {})[k.l] || 0;
+      const t = (keyTotal || {})[k.l] || 0;
+      if (t > 0 || e > 0) {
+        el.classList.add("used");
+        const ratio = maxErr > 0 ? e / maxErr : 0;
+        if (e > 0) {
+          el.style.background = heatColor(0.45 + ratio * 0.55);
+          el.classList.add("hot");
+        } else {
+          el.style.background = "#233038";
+          el.style.color = "#9fb0bb";
+        }
+        if (e > 0) {
+          const s = document.createElement("small");
+          s.textContent = e;
+          el.appendChild(s);
+        }
+      }
+      el.title = `${k.l} — ${e} hata / ${t} vuruş`;
+      rowEl.appendChild(el);
+    });
+    host.appendChild(rowEl);
+  });
+}
+
+/* ----------------------------- geçmiş ----------------------------- */
+function getHistory() {
+  const h = loadJSON(LS_HISTORY, []);
+  return Array.isArray(h) ? h : [];
+}
+
+function saveToHistory(r) {
+  const h = getHistory();
+  h.push({
+    date: r.date,
+    netWpm: round(r.netWpm, 1),
+    rawWpm: round(r.rawWpm, 1),
+    kpm: Math.round(r.kpm),
+    accuracy: round(r.accuracy, 2),
+    consistency: Math.round(r.consistency),
+    elapsed: round(r.elapsed, 1),
+    mode: r.settings.mode,
+    duration: r.settings.mode === "time" ? r.settings.duration : r.settings.wordCount,
+    difficulty: r.settings.difficulty,
+    pool: r.settings.pool,
+    words: r.totalWords,
+    wrongWords: r.wrongWords,
+  });
+  if (h.length > 500) h.splice(0, h.length - 500);
+  saveJSON(LS_HISTORY, h);
+}
+
+function isPersonalBest(r) {
+  const h = getHistory();
+  const prevBest = h.slice(0, -1).reduce((m, x) => Math.max(m, x.netWpm || 0), 0);
+  return r.netWpm > prevBest && h.length > 0 && r.netWpm > 10;
+}
+
+function renderHistory() {
+  const h = getHistory();
+  viewTest.hidden = true;
+  viewRes.hidden = true;
+  viewHist.hidden = false;
+
+  if (!h.length) {
+    viewHist.innerHTML = `
+      <div class="card" style="margin-top:24px">
+        <h3>geçmiş</h3>
+        <div class="empty">Henüz kayıt yok. Bir test bitir, burada biriksin.</div>
+      </div>
+      <div class="test-actions"><button class="btn acc" id="backBtn">← teste dön</button></div>`;
+    $("#backBtn").addEventListener("click", () => resetTest());
+    return;
+  }
+
+  const best = Math.max(...h.map(x => x.netWpm || 0));
+  const last10 = h.slice(-10);
+  const avg10 = last10.reduce((a, b) => a + b.netWpm, 0) / last10.length;
+  const avgAcc = h.reduce((a, b) => a + b.accuracy, 0) / h.length;
+  const totalMin = h.reduce((a, b) => a + (b.elapsed || 0), 0) / 60;
+  const totalWords = h.reduce((a, b) => a + (b.words || 0), 0);
+
+  // son 40 testin grafiği
+  const recent = h.slice(-40);
+
+  const rows = h.slice().reverse().slice(0, 60).map(x => {
+    const d = new Date(x.date);
+    const ds = d.toLocaleDateString("tr-TR", { day: "2-digit", month: "2-digit" }) + " " +
+      d.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+    return `<tr>
+      <td>${ds}</td>
+      <td><span class="pill">${x.mode === "time" ? (x.duration + "sn") : (x.duration + " kelime")}</span></td>
+      <td><span class="pill">${x.difficulty || "-"}</span></td>
+      <td class="b">${Math.round(x.netWpm)}</td>
+      <td>${Math.round(x.rawWpm)}</td>
+      <td class="b">${Math.round(x.kpm)}</td>
+      <td class="${x.accuracy < 95 ? "bad-cell" : "b"}">%${x.accuracy.toFixed(1).replace(".", ",")}</td>
+      <td>${x.consistency}%</td>
+      <td class="${x.wrongWords > 0 ? "bad-cell" : ""}">${x.wrongWords}</td>
+    </tr>`;
+  }).join("");
+
+  viewHist.innerHTML = `
+    <div class="hist-stats">
+      <div class="hstat"><div class="l">en iyi</div><div class="v">${Math.round(best)} <small>kelime/dk</small></div></div>
+      <div class="hstat"><div class="l">son 10 ortalama</div><div class="v">${Math.round(avg10)}</div></div>
+      <div class="hstat"><div class="l">ortalama doğruluk</div><div class="v">${avgAcc.toFixed(1)}<small>%</small></div></div>
+      <div class="hstat"><div class="l">toplam test</div><div class="v">${h.length}</div></div>
+      <div class="hstat"><div class="l">toplam süre</div><div class="v">${Math.round(totalMin)}<small> dk</small></div></div>
+      <div class="hstat"><div class="l">toplam kelime</div><div class="v">${fmt(totalWords)}</div></div>
+    </div>
+
+    <div class="card">
+      <h3>gelişim grafiği · son ${recent.length} test</h3>
+      <canvas id="histChart"></canvas>
+    </div>
+
+    <div class="card" style="margin-top:16px;overflow-x:auto">
+      <h3>tüm testler</h3>
+      <table class="tbl">
+        <thead><tr>
+          <th>tarih</th><th>mod</th><th>zorluk</th><th>dbk</th><th>ham</th><th>dbv</th><th>doğruluk</th><th>tutarlılık</th><th>yanlış</th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+
+    <div class="test-actions">
+      <button class="btn acc" id="backBtn">← teste dön</button>
+      <button class="btn ghost" id="clearBtn">geçmişi temizle</button>
+    </div>
+  `;
+
+  $("#backBtn").addEventListener("click", () => resetTest());
+  $("#clearBtn").addEventListener("click", () => {
+    if (confirm("Tüm geçmiş silinsin mi?")) {
+      saveJSON(LS_HISTORY, []);
+      renderHistory();
+      toast("geçmiş temizlendi");
+    }
+  });
+
+  const cv = $("#histChart");
+  const tl = recent.map((x, i) => ({ t: i + 1, wpm: x.netWpm, raw: x.rawWpm, errors: 0 }));
+  drawChart(cv, tl);
+}
+
+/* ----------------------------- paneller ----------------------------- */
+function openPanel(name) {
+  if (name === "history") { renderHistory(); return; }
+  if (name === "settings") {
+    buildSettings();
+    settingsMask.hidden = false;
+    return;
+  }
+}
+
+function closePanels() {
+  settingsMask.hidden = true;
+  focusInput();
+}
+
+function toast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add("show");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => toastEl.classList.remove("show"), 1800);
+}
+
+$$("[data-open]").forEach(b => b.addEventListener("click", () => openPanel(b.dataset.open)));
+$$("[data-close]").forEach(b => b.addEventListener("click", closePanels));
+settingsMask.addEventListener("mousedown", (e) => { if (e.target === settingsMask) closePanels(); });
+$("#helpBtn").addEventListener("click", () => {
+  toast("esc yeniden başlat · tab yeni test · enter kelime atla · ctrl+backspace kelimeyi sil");
+});
+
+/* ----------------------------- ayarlar UI ----------------------------- */
+function segHTML(name, opts, current) {
+  return `<div class="seg" data-set="${name}">` + opts.map(o =>
+    `<button data-v="${o.v}" class="${String(o.v) === String(current) ? "on" : ""}">${o.l}</button>`
+  ).join("") + `</div>`;
+}
+function refreshPoolCount() {
+  const el = $("#poolCount");
+  if (el) el.textContent = makePool().length;
+}
+
+function switchHTML(name, on) {
+  return `<button class="switch ${on ? "on" : ""}" data-toggle="${name}"></button>`;
+}
+
+function buildSettings() {
+  const body = $("#settingsBody");
+
+  body.innerHTML = `
+    <div class="set-group">
+      <div class="title">test</div>
+      <div class="set-row">
+        <div><div class="name">Mod</div><div class="desc">süreye karşı mı, kelime sayısına karşı mı yarışıyorsun</div></div>
+        <div class="ctrl">${segHTML("mode", [{ v: "time", l: "süre" }, { v: "words", l: "kelime" }], settings.mode)}</div>
+      </div>
+      <div class="set-row">
+        <div><div class="name">Süre</div><div class="desc">zaman modunda test süresi</div></div>
+        <div class="ctrl">${segHTML("duration", [15, 30, 60, 120, 300].map(v => ({ v, l: v + "s" })), settings.duration)}</div>
+      </div>
+      <div class="set-row">
+        <div><div class="name">Kelime sayısı</div><div class="desc">kelime modunda kaç kelime</div></div>
+        <div class="ctrl">${segHTML("wordCount", [10, 25, 50, 100, 200].map(v => ({ v, l: v })), settings.wordCount)}</div>
+      </div>
+    </div>
+
+    <div class="set-group">
+      <div class="title">kelime havuzu</div>
+      <div class="set-row">
+        <div><div class="name">Havuz</div><div class="desc">hangi kelime listesinden çekilsin</div></div>
+        <div class="ctrl">
+          <select data-sel="pool">
+            <option value="hepsi">hepsi (karışık)</option>
+            <option value="yaygin">yaygın / günlük</option>
+            <option value="uzun">uzun kelimeler</option>
+            <option value="edebi">edebi / şiirsel</option>
+            <option value="teknik">teknik / bilişim</option>
+          </select>
+        </div>
+      </div>
+      <div class="set-row">
+        <div><div class="name">Zorluk</div><div class="desc">harf uzunluğuna göre filtre · <b id="poolCount">${makePool().length}</b> kelime aktif</div></div>
+        <div class="ctrl">${segHTML("difficulty", [
+          { v: "kolay", l: "kolay" }, { v: "orta", l: "orta" },
+          { v: "zor", l: "zor" }, { v: "uzman", l: "uzman" }], settings.difficulty)}</div>
+      </div>
+      <div class="set-row">
+        <div><div class="name">Noktalama işaretleri</div><div class="desc">virgül, nokta, tırnak, parantez karışık gelir</div></div>
+        <div class="ctrl">${switchHTML("punctuation", settings.punctuation)}</div>
+      </div>
+      <div class="set-row">
+        <div><div class="name">Sayılar</div><div class="desc">araya rastgele sayılar girer</div></div>
+        <div class="ctrl">${switchHTML("numbers", settings.numbers)}</div>
+      </div>
+      <div class="set-row">
+        <div><div class="name">Büyük harf</div><div class="desc">cümle başları büyük harfle başlar</div></div>
+        <div class="ctrl">${switchHTML("caps", settings.caps)}</div>
+      </div>
+    </div>
+
+    <div class="set-group">
+      <div class="title">yazma davranışı</div>
+      <div class="set-row">
+        <div><div class="name">Geri silme</div><div class="desc">hata düzeltme kuralı</div></div>
+        <div class="ctrl">${segHTML("backspace", [
+          { v: "serbest", l: "serbest" }, { v: "kelime", l: "kelime içi" }, { v: "yasak", l: "yasak" }], settings.backspace)}</div>
+      </div>
+      <div class="set-row">
+        <div><div class="name">Sıkı boşluk</div><div class="desc">kelime eksikken boşlukla geçişi engelle</div></div>
+        <div class="ctrl">${switchHTML("strictSpace", settings.strictSpace)}</div>
+      </div>
+      <div class="set-row">
+        <div><div class="name">Canlı hız</div><div class="desc">yazarken kelime/dk göster</div></div>
+        <div class="ctrl">${switchHTML("liveWpm", settings.liveWpm)}</div>
+      </div>
+      <div class="set-row">
+        <div><div class="name">Süreyi gizle</div><div class="desc">zaman modunda sayaç gizlenir</div></div>
+        <div class="ctrl">${switchHTML("hideTimer", settings.hideTimer)}</div>
+      </div>
+      <div class="set-row">
+        <div><div class="name">Hata sesi</div><div class="desc">yanlış tuşta kısa bir uyarı sesi</div></div>
+        <div class="ctrl">${switchHTML("sound", settings.sound)}</div>
+      </div>
+      <div class="set-row">
+        <div><div class="name">İmleç</div><div class="desc">imleç stili</div></div>
+        <div class="ctrl">${segHTML("caret", [
+          { v: "cizgi", l: "çizgi" }, { v: "bar", l: "kalın" },
+          { v: "blok", l: "blok" }, { v: "alt", l: "alt çizgi" }], settings.caret)}</div>
+      </div>
+    </div>
+  `;
+
+  body.querySelector('[data-sel="pool"]').value = settings.pool;
+
+  body.querySelectorAll("[data-set]").forEach(group => {
+    group.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-v]");
+      if (!btn) return;
+      const key = group.dataset.set;
+      let val = btn.dataset.v;
+      if (["duration", "wordCount"].includes(key)) val = Number(val);
+      settings[key] = val;
+      saveSettings();
+      group.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === btn));
+      if (["mode", "duration", "wordCount", "difficulty", "pool", "punctuation", "numbers", "caps"].includes(key)) {
+        syncConfigBar();
+      }
+      refreshPoolCount();
+    });
+  });
+
+  body.querySelectorAll("[data-toggle]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const key = btn.dataset.toggle;
+      settings[key] = !settings[key];
+      btn.classList.toggle("on", settings[key]);
+      if (key === "sound" && settings.sound) beep(660, 0.07, "sine", 0.05);
+      saveSettings();
+      if (["punctuation", "numbers", "caps"].includes(key)) syncConfigBar();
+      refreshPoolCount();
+    });
+  });
+
+  body.querySelector('[data-sel="pool"]').addEventListener("change", (e) => {
+    settings.pool = e.target.value;
+    saveSettings();
+    refreshPoolCount();
+  });
+}
+
+/* ----------------------------- config bar ----------------------------- */
+const TIME_VALUES = [15, 30, 60, 120, 300];
+const WORD_VALUES = [10, 25, 50, 100, 200];
+
+function syncConfigBar() {
+  $$("#modeSeg button").forEach(b => b.classList.toggle("on", b.dataset.mode === settings.mode));
+
+  const seg = $("#valueSeg");
+  const vals = settings.mode === "time" ? TIME_VALUES : WORD_VALUES;
+  const cur = settings.mode === "time" ? settings.duration : settings.wordCount;
+  seg.innerHTML = vals.map(v =>
+    `<button data-v="${v}" class="${v === cur ? "on" : ""}">${settings.mode === "time" ? v + "s" : v}</button>`
+  ).join("");
+
+  $$("#diffSeg button").forEach(b => b.classList.toggle("on", b.dataset.diff === settings.difficulty));
+
+  // caret stili
+  caretEl.className = "";
+  const map = { cizgi: "st-line", bar: "st-bar", blok: "st-block", alt: "st-underline" };
+  const cls = map[settings.caret];
+  if (cls) caretEl.classList.add(cls);
+
+  // yeniden üret
+  resetTest();
+}
+
+$("#modeSeg").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-mode]");
+  if (!b) return;
+  settings.mode = b.dataset.mode;
+  saveSettings();
+  syncConfigBar();
+});
+$("#valueSeg").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-v]");
+  if (!b) return;
+  const v = Number(b.dataset.v);
+  if (settings.mode === "time") settings.duration = v; else settings.wordCount = v;
+  saveSettings();
+  syncConfigBar();
+});
+$("#diffSeg").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-diff]");
+  if (!b) return;
+  settings.difficulty = b.dataset.diff;
+  saveSettings();
+  syncConfigBar();
+});
+
+$("#restartBtn").addEventListener("click", () => resetTest(true));
+$("#newWordsBtn").addEventListener("click", () => resetTest(false));
+
+/* ----------------------------- başlat ----------------------------- */
+window.addEventListener("resize", () => {
+  if (!viewRes.hidden && window.__lastResult) {
+    const cv = $("#chart");
+    if (cv) drawChart(cv, window.__lastResult.timeline);
+  }
+});
+
+window.__state = state;
+syncConfigBar();
+focusInput();
+</script>
+</body>
+</html>
